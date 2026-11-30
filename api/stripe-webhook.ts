@@ -5,7 +5,7 @@ import { getStripe, tierForPriceId } from './_lib/stripe.js'
 import { parseItemsMetadata, SHOP_CATALOG } from './_lib/shopCatalog.js'
 
 // Vercel's Node runtime needs the RAW request body (not the auto-parsed JSON)
-// to verify the Stripe webhook signature, so body parsing is disabled below
+// to verify a Stripe webhook signature, so body parsing is disabled below
 // and read manually.
 export const config = {
   api: {
@@ -39,7 +39,7 @@ async function setTier(uid: string, tier: 'free' | 'plus' | 'all_access', subscr
       tier,
       stripeSubscriptionId: subscriptionId,
     },
-    { merge: true },
+    { merge: true }
   )
 }
 
