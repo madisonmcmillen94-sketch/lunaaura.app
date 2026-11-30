@@ -16,12 +16,12 @@ interface Body {
   cadence: Cadence
 }
 
-function isPaidTier(value: unknown): value is PaidTier {
-  return value === 'plus' || value === 'all_access'
+function isPaidTier(v: unknown): v is PaidTier {
+  return v === 'plus' || v === 'all_access'
 }
 
-function isCadence(value: unknown): value is Cadence {
-  return value === 'monthly' || value === 'yearly'
+function isCadence(v: unknown): v is Cadence {
+  return v === 'monthly' || v === 'yearly'
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -46,6 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const decoded = await getAdminAuth().verifyIdToken(body.idToken)
     const uid = decoded.uid
     const email = decoded.email ?? undefined
+
     if (decoded.firebase.sign_in_provider === 'anonymous' && !shopItems) {
       res.status(400).json({ error: 'Create a real account before subscribing.' })
       return
@@ -56,6 +57,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const userRef = db.collection('users').doc(uid)
     const userSnap = await userRef.get()
     let stripeCustomerId = userSnap.data()?.stripeCustomerId as string | undefined
+
     if (!stripeCustomerId) {
       const customer = await stripe.customers.create({
         email,
@@ -107,7 +109,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const priceId = priceIdFor(body.tier, body.cadence)
 
     // Guard against ever creating a second live subscription on the same
-    // customer — e.g. someone on Plus clicking "Choose All Access" to
+    // customer -- e.g. someone on Plus clicking "Choose All Access" to
     // upgrade, or a double-click/retry on the choose button. Without this,
     // Stripe happily creates a brand-new subscription alongside the existing
     // one and bills both. If they already have an active/trialing
@@ -132,6 +134,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         proration_behavior: 'create_prorations',
         metadata: { firebaseUid: uid, tier: body.tier },
       })
+
       // The webhook (customer.subscription.updated) will also sync this, but
       // setting it here too means the UI reflects the change immediately
       // rather than waiting on webhook delivery.
