@@ -19,7 +19,11 @@ Create **17 products** — one per line below. For each one:
 - **Attach the PDF** (upload the file from `public/shop/` — buyers must
   receive what they paid for; a listing with no file is not allowed).
 - Turn on **"send buyers straight to checkout"** in the product settings
-  (no product page in between).
+  (no product page in between). **Correction Nov 30:** the current Gumroad
+  editor has NO such toggle. Straight-to-checkout is done with the checkout
+  URL — the product URL with `?wanted=true` appended (e.g.
+  `https://9039124990590.gumroad.com/l/tpawqh?wanted=true`). Paste THAT
+  checkout URL into `src/lib/gumroad.ts`, not the plain product URL.
 - Copy the product URL (looks like `https://gumroad.com/l/...`) and paste
   it into `src/lib/gumroad.ts` under `GUMROAD_PRODUCTS`, next to the matching
   product id. The file already has one line per product with `null` waiting

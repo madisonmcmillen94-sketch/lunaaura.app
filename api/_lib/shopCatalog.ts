@@ -39,4 +39,5 @@ export const SHOP_CATALOG: Record<string, { name: string; unitAmount: number }> 
  */
 export const GUMROAD_PERMALINK_TO_PRODUCT: Record<string, string> = {
   'gyeoh': 'new-moon-starter-kit',
+  'tpawqh': 'moon-phase-release-rituals',
 }

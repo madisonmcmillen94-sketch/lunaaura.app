@@ -12,8 +12,12 @@
 // 2. Paste each URL into GUMROAD_PRODUCTS below, keyed by product id.
 //    Guide variants use one entry per sign (see shop.ts guideVariantId)
 //    plus one for the all-12 bundle (GUIDE_BUNDLE_ID).
-// 3. In each Gumroad product's settings, turn on the option that sends
-//    buyers straight to checkout (no product page in between).
+// 3. There is NO "straight to checkout" toggle in the current Gumroad
+//    editor (checked Nov 30, 2026). Straight-to-checkout is done with the
+//    checkout URL: the product URL with "?wanted=true" appended
+//    (Gumroad help article 144, "Send customers to the payment form").
+//    Store that checkout URL here, not the plain product URL, so the
+//    overlay opens at the payment form with no product page in between.
 // 4. Set the sale-notification ("Ping") URL — see api/gumroad-webhook.ts.
 //
 // Until a URL is pasted, the Buy button for that product renders as a
@@ -30,10 +34,10 @@ export const GUMROAD_OVERLAY_SCRIPT = 'https://gumroad.com/js/gumroad.js'
  * URL once the product exists in Gumroad.
  */
 export const GUMROAD_PRODUCTS: Record<string, string | null> = {
-  'moon-phase-release-rituals': null,
+  'moon-phase-release-rituals': 'https://9039124990590.gumroad.com/l/tpawqh?wanted=true',
   'nervous-system-reset-cards': null,
   'ritual-planner': null,
-  'new-moon-starter-kit': 'https://9039124990590.gumroad.com/l/gyeoh',
+  'new-moon-starter-kit': 'https://9039124990590.gumroad.com/l/gyeoh?wanted=true',
   [GUIDE_BUNDLE_ID]: null,
   // One entry per Moon sign guide ($6 each).
   ...Object.fromEntries(MOON_SIGNS.map((sign) => [guideVariantId(sign), null as string | null])),
