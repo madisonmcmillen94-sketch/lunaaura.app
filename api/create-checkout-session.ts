@@ -1,6 +1,14 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
 import { getStripe, priceIdFor, type PaidTier, type Cadence } from './_lib/stripe.js'
+import {
+  parseShopItems,
+  shopSubtotalCents,
+  itemsToMetadata,
+  SHOP_CATALOG,
+  FREE_SHIPPING_THRESHOLD_CENTS,
+  FLAT_SHIPPING_CENTS,
+} from './_lib/shopCatalog.js'
 
 interface Body {
   idToken: string
@@ -8,11 +16,12 @@ interface Body {
   cadence: Cadence
 }
 
-function isPaidTier(v: unknown): v is PaidTier {
-  return v === 'plus' || v === 'all_access'
+function isPaidTier(value: unknown): value is PaidTier {
+  return value === 'plus' || value === 'all_access'
 }
-function isCadence(v: unknown): v is Cadence {
-  return v === 'monthly' || v === 'yearly'
+
+function isCadence(value: unknown): value is Cadence {
+  return value === 'monthly' || value === 'yearly'
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -22,7 +31,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const body = req.body as Partial<Body> | undefined
-  if (!body?.idToken || !isPaidTier(body.tier) || !isCadence(body.cadence)) {
+  const rawItems = (body as { items?: unknown } | undefined)?.items
+  const shopItems = parseShopItems(rawItems)
+  if (!body?.idToken || (!shopItems && (!isPaidTier(body.tier) || !isCadence(body.cadence)))) {
+    if (rawItems !== undefined && !shopItems && !isPaidTier(body.tier)) {
+      res.status(400).json({ error: 'Invalid shop items' })
+      return
+    }
     res.status(400).json({ error: 'Missing or invalid idToken/tier/cadence' })
     return
   }
@@ -31,8 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const decoded = await getAdminAuth().verifyIdToken(body.idToken)
     const uid = decoded.uid
     const email = decoded.email ?? undefined
-
-    if (decoded.firebase.sign_in_provider === 'anonymous') {
+    if (decoded.firebase.sign_in_provider === 'anonymous' && !shopItems) {
       res.status(400).json({ error: 'Create a real account before subscribing.' })
       return
     }
@@ -42,7 +56,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const userRef = db.collection('users').doc(uid)
     const userSnap = await userRef.get()
     let stripeCustomerId = userSnap.data()?.stripeCustomerId as string | undefined
-
     if (!stripeCustomerId) {
       const customer = await stripe.customers.create({
         email,
@@ -52,10 +65,49 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await userRef.set({ stripeCustomerId }, { merge: true })
     }
 
+    const origin = (req.headers.origin as string) || `https://${req.headers.host}`
+
+    if (shopItems) {
+      const subtotal = shopSubtotalCents(shopItems)
+      const shippingAmount = subtotal >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : FLAT_SHIPPING_CENTS
+      const session = await stripe.checkout.sessions.create({
+        mode: 'payment',
+        customer: stripeCustomerId,
+        client_reference_id: uid,
+        line_items: shopItems.map((i) => ({
+          price_data: {
+            currency: 'usd',
+            product_data: { name: SHOP_CATALOG[i.id].name },
+            unit_amount: SHOP_CATALOG[i.id].unitAmount,
+          },
+          quantity: i.qty,
+        })),
+        shipping_address_collection: { allowed_countries: ['US'] },
+        shipping_options: [
+          {
+            shipping_rate_data: {
+              type: 'fixed_amount',
+              fixed_amount: { amount: shippingAmount, currency: 'usd' },
+              display_name: shippingAmount === 0 ? 'Free shipping' : 'Standard shipping',
+              delivery_estimate: {
+                minimum: { unit: 'business_day', value: 5 },
+                maximum: { unit: 'business_day', value: 15 },
+              },
+            },
+          },
+        ],
+        allow_promotion_codes: true,
+        success_url: `${origin}/shop?checkout=success`,
+        cancel_url: `${origin}/shop?checkout=cancelled`,
+        metadata: { uid, kind: 'shop', items: itemsToMetadata(shopItems) },
+      })
+      return res.status(200).json({ url: session.url })
+    }
+
     const priceId = priceIdFor(body.tier, body.cadence)
 
     // Guard against ever creating a second live subscription on the same
-    // customer -- e.g. someone on Plus clicking "Choose All Access" to
+    // customer — e.g. someone on Plus clicking "Choose All Access" to
     // upgrade, or a double-click/retry on the choose button. Without this,
     // Stripe happily creates a brand-new subscription alongside the existing
     // one and bills both. If they already have an active/trialing
@@ -80,7 +132,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         proration_behavior: 'create_prorations',
         metadata: { firebaseUid: uid, tier: body.tier },
       })
-
       // The webhook (customer.subscription.updated) will also sync this, but
       // setting it here too means the UI reflects the change immediately
       // rather than waiting on webhook delivery.
@@ -89,8 +140,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(200).json({ updated: true, tier: body.tier })
       return
     }
-
-    const origin = (req.headers.origin as string) || `https://${req.headers.host}`
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
