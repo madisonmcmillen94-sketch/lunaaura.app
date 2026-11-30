@@ -38,5 +38,5 @@ export const SHOP_CATALOG: Record<string, { name: string; unitAmount: number }> 
  * Library once the mapping exists).
  */
 export const GUMROAD_PERMALINK_TO_PRODUCT: Record<string, string> = {
-  // 'your-gumroad-permalink': 'moon-phase-release-rituals',
+  'gyeoh': 'new-moon-starter-kit',
 }

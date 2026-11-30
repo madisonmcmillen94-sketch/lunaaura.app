@@ -33,7 +33,7 @@ export const GUMROAD_PRODUCTS: Record<string, string | null> = {
   'moon-phase-release-rituals': null,
   'nervous-system-reset-cards': null,
   'ritual-planner': null,
-  'new-moon-starter-kit': null,
+  'new-moon-starter-kit': 'https://9039124990590.gumroad.com/l/gyeoh',
   [GUIDE_BUNDLE_ID]: null,
   // One entry per Moon sign guide ($6 each).
   ...Object.fromEntries(MOON_SIGNS.map((sign) => [guideVariantId(sign), null as string | null])),

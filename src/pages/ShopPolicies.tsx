@@ -30,15 +30,15 @@ export default function ShopPolicies() {
 
       <h2 className="mt-6 text-xl font-semibold">Refunds</h2>
       <p className="mt-2 leading-relaxed opacity-90">
-        Digital products are refundable on request within <strong>7 days</strong> if the file does not work as
-        described. Contact us with your order details and we will make it right. Change-of-mind refunds are handled
-        case by case — ask, and we will answer honestly.
+        Digital products are <strong>not refundable</strong> — once the file is delivered, the sale is final. If
+        your file does not download or does not open, contact us with your order details and we will help you get
+        a working copy.
       </p>
 
       <h2 className="mt-6 text-xl font-semibold">What does the All Access perk include?</h2>
       <p className="mt-2 leading-relaxed opacity-90">
-        All Access members get the current month&rsquo;s Moon Sign guide free — it is already waiting in the Library,
-        no purchase needed. The perk changes as the Moon moves into a new sign.
+        All Access members get <strong>your Moon sign guide</strong> free — the guide for the Moon sign in your
+        saved birth chart. It is already waiting in the Library, no purchase needed.
       </p>
 
       <h2 className="mt-6 text-xl font-semibold">Is this the same as my LunaAura membership?</h2>
