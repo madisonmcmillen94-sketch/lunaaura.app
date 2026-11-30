@@ -15,6 +15,8 @@ const Login = lazy(() => import('./pages/Login'))
 const Signup = lazy(() => import('./pages/Signup'))
 const Patterns = lazy(() => import('./pages/Patterns'))
 const Pricing = lazy(() => import('./pages/Pricing'))
+const Shop = lazy(() => import('./pages/Shop'))
+const ShopPolicies = lazy(() => import('./pages/ShopPolicies'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Breathe = lazy(() => import('./pages/Breathe'))
 const Synastry = lazy(() => import('./pages/Synastry'))
@@ -43,9 +45,10 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/pricing" element={<Pricing />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/shop/policies" element={<ShopPolicies />} />
             <Route path="/learn" element={<Learn />} />
             <Route path="/learn/:slug" element={<ArticlePage />} />
-
             {/* Protected App Routes */}
             <Route
               path="/forecast"
