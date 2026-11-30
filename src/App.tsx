@@ -49,6 +49,7 @@ export default function App() {
             <Route path="/shop/policies" element={<ShopPolicies />} />
             <Route path="/learn" element={<Learn />} />
             <Route path="/learn/:slug" element={<ArticlePage />} />
+            
             {/* Protected App Routes */}
             <Route
               path="/forecast"
