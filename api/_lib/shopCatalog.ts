@@ -1,46 +1,42 @@
-export interface ShopItemInput {
-  id: string
-  qty: number
-}
+// Digital Ritual Shop catalog — server-side mirror of src/lib/shop.ts.
+//
+// This file REPLACES the old physical-goods catalog (stones, bracelet,
+// incense, bath soak, shipping rates). The old catalog is still
+// recoverable from git history on main. Prices are the blueprint's
+// suggested prices to test, in cents.
 
 export const SHOP_CATALOG: Record<string, { name: string; unitAmount: number }> = {
-  'chakra-tumbled-stone-set': { name: 'Seven Stone Chakra Set', unitAmount: 2600 },
-  'amethyst-bead-bracelet': { name: 'Amethyst Bead Bracelet', unitAmount: 2400 },
-  'backflow-incense-burner-bundle': { name: 'Backflow Incense Burner & Cones Set', unitAmount: 2900 },
-  'botanical-bath-soak-sachets': { name: 'Botanical Bath Soak Sachets — Set of 3', unitAmount: 2200 },
+  'moon-phase-release-rituals': { name: 'Moon Phase Release Rituals', unitAmount: 900 },
+  'nervous-system-reset-cards': { name: 'Nervous System Reset Cards', unitAmount: 1200 },
+  'ritual-planner': { name: 'Ritual Planner', unitAmount: 800 },
+  'new-moon-starter-kit': { name: 'New Moon Starter Kit', unitAmount: 1900 },
+  'moon-sign-body-guides-all': { name: 'Moon Sign Body Guides — all 12', unitAmount: 2900 },
+  'moon-sign-body-guide-aries': { name: 'Aries Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-taurus': { name: 'Taurus Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-gemini': { name: 'Gemini Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-cancer': { name: 'Cancer Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-leo': { name: 'Leo Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-virgo': { name: 'Virgo Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-libra': { name: 'Libra Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-scorpio': { name: 'Scorpio Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-sagittarius': { name: 'Sagittarius Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-capricorn': { name: 'Capricorn Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-aquarius': { name: 'Aquarius Moon Sign Body Guide', unitAmount: 600 },
+  'moon-sign-body-guide-pisces': { name: 'Pisces Moon Sign Body Guide', unitAmount: 600 },
 }
 
-export const FREE_SHIPPING_THRESHOLD_CENTS = 5000
-export const FLAT_SHIPPING_CENTS = 599
-
-export function parseShopItems(raw: unknown): ShopItemInput[] | null {
-  if (!Array.isArray(raw) || raw.length === 0) return null
-  const out: ShopItemInput[] = []
-  for (const entry of raw) {
-    if (!entry || typeof entry !== 'object') return null
-    const { id, qty } = entry as { id?: unknown; qty?: unknown }
-    if (typeof id !== 'string' || !(id in SHOP_CATALOG)) return null
-    if (typeof qty !== 'number' || !Number.isInteger(qty) || qty < 1 || qty > 10) return null
-    out.push({ id, qty })
-  }
-  return out
-}
-
-export function shopSubtotalCents(items: ShopItemInput[]): number {
-  return items.reduce((sum, i) => sum + SHOP_CATALOG[i.id].unitAmount * i.qty, 0)
-}
-
-export function itemsToMetadata(items: ShopItemInput[]): string {
-  return items.map((i) => `${i.id}:${i.qty}`).join(',')
-}
-
-export function parseItemsMetadata(value: string | undefined | null): ShopItemInput[] {
-  if (!value) return []
-  const out: ShopItemInput[] = []
-  for (const part of value.split(',')) {
-    const [id, qtyRaw] = part.split(':')
-    const qty = Number(qtyRaw)
-    if (id && id in SHOP_CATALOG && Number.isInteger(qty) && qty >= 1) out.push({ id, qty })
-  }
-  return out
+/**
+ * Maps a Gumroad product permalink (the slug in the Gumroad product URL,
+ * e.g. "moon-phase-release-rituals" in https://gumroad.com/l/...) to a
+ * shop product id.
+ *
+ * PLACEHOLDER — Madison: when each product is created in Gumroad, add one
+ * line per product here, e.g.
+ *   'moon-phase-release-rituals': 'moon-phase-release-rituals',
+ * Until a permalink is mapped, sales of that product land in
+ * `unclaimedPurchases` and can be matched by hand (or claimed from the
+ * Library once the mapping exists).
+ */
+export const GUMROAD_PERMALINK_TO_PRODUCT: Record<string, string> = {
+  // 'your-gumroad-permalink': 'moon-phase-release-rituals',
 }

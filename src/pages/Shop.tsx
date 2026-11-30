@@ -1,189 +1,277 @@
-import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { SHOP_PRODUCTS, FREE_SHIPPING_THRESHOLD, FLAT_SHIPPING } from '../lib/shop'
-import { auth, ensureAnonymousUser } from '../lib/firebase'
+// Ritual Shop landing page — digital products only, zero inventory.
+//
+// Shopper flow: browse → Buy button (Gumroad overlay, same page) → the
+// file is delivered by Gumroad and also lands in the Library for
+// re-downloads. Sign-in is required before purchase; the Buy button
+// handles that. Nothing here ships, nothing is stocked.
+
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
+import { db } from '../lib/firebase'
+import { useAuth } from '../context/AuthContext'
+import { SHOP_HERO_IMAGE, SHOP_PRODUCTS_ORDERED } from '../lib/shop'
+import { ensureGumroadScript, useGumroadOverlayClose } from '../lib/gumroad'
+import { moonSignGuidePerk, type MoonSignGuidePerk } from '../lib/library'
+import BuyButton from '../components/BuyButton'
+import ShopDisclaimer from '../components/ShopDisclaimer'
 
 export default function Shop() {
-  const [params] = useSearchParams()
-  const checkoutState = params.get('checkout')
-  const [cart, setCart] = useState<Record<string, number>>({})
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { isAccount, tier } = useAuth()
+  const [overlayClosed, dismissToast] = useGumroadOverlayClose()
 
-  const entries = useMemo(() => Object.entries(cart).filter(([, q]) => q > 0), [cart])
-  const subtotal = entries.reduce(
-    (sum, [id, q]) => sum + (SHOP_PRODUCTS.find((p) => p.id === id)?.price ?? 0) * q,
-    0,
-  )
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING
+  const [waitlistEmail, setWaitlistEmail] = useState('')
+  const [waitlistState, setWaitlistState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
 
-  function add(id: string) {
-    setCart((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }))
-  }
-  function removeOne(id: string) {
-    setCart((c) => {
-      const q = (c[id] ?? 0) - 1
-      const next = { ...c }
-      if (q <= 0) delete next[id]
-      else next[id] = q
-      return next
-    })
-  }
+  // All Access perk: your Moon sign guide, picked from your saved birth
+  // chart. 'no-chart' means the member has not saved a chart yet.
+  const [perk, setPerk] = useState<MoonSignGuidePerk | null>(null)
+  const [perkState, setPerkState] = useState<'idle' | 'loading' | 'ready' | 'no-chart'>('idle')
 
-  async function checkout() {
-    setBusy(true)
-    setError(null)
-    try {
-      const w = window as unknown as { gtag?: (...args: unknown[]) => void }
-      if (w.gtag) w.gtag('event', 'begin_checkout', { currency: 'USD', value: subtotal })
-      await ensureAnonymousUser()
-      const user = auth.currentUser
-      if (!user) throw new Error('no user')
-      const idToken = await user.getIdToken()
-      const res = await fetch('/api/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: entries.map(([id, qty]) => ({ id, qty })),
-          idToken,
-        }),
+  useEffect(() => {
+    if (tier !== 'all_access') return
+    setPerkState('loading')
+    moonSignGuidePerk()
+      .then((p) => {
+        if (p) {
+          setPerk(p)
+          setPerkState('ready')
+        } else {
+          setPerk(null)
+          setPerkState('no-chart')
+        }
       })
-      const data = (await res.json()) as { url?: string; error?: string }
-      if (!res.ok || !data.url) throw new Error(data.error || 'Checkout failed')
-      window.location.href = data.url
+      .catch(() => {
+        setPerk(null)
+        setPerkState('no-chart')
+      })
+  }, [tier])
+
+  // Load Gumroad's overlay script so Buy buttons open the in-page checkout.
+  useEffect(() => {
+    ensureGumroadScript()
+  }, [])
+
+  async function joinWaitlist(e: FormEvent) {
+    e.preventDefault()
+    const email = waitlistEmail.trim()
+    if (!email.includes('@')) {
+      setWaitlistState('error')
+      return
+    }
+    setWaitlistState('busy')
+    try {
+      await addDoc(collection(db, 'journalWaitlist'), {
+        email,
+        createdAt: serverTimestamp(),
+      })
+      setWaitlistState('done')
     } catch {
-      setError('Something went wrong starting checkout. Please try again.')
-      setBusy(false)
+      // Firestore rules may not allow this write yet — say so honestly.
+      setWaitlistState('error')
     }
   }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <header className="mb-10 text-center">
-        <h1 className="text-5xl" style={{ fontFamily: "'Great Vibes', cursive" }}>
-          The LunaAura Shop
-        </h1>
-        <p className="mt-3 text-lg opacity-80">Come Back To Your Body — ritual goods for the practice.</p>
-        <p className="mx-auto mt-2 max-w-2xl text-sm opacity-70">
-          Every order is prepared by hand in small batches within 7–10 business days, then shipped with tracking.
-          Most orders arrive within 2–4 weeks. US shipping only.
-        </p>
+      {/* Hero — 16:9 image with the title as live text on top. */}
+      <header className="relative mb-10 overflow-hidden rounded-3xl">
+        <img
+          src={SHOP_HERO_IMAGE}
+          alt=""
+          className="aspect-[16/9] w-full object-cover sm:aspect-[21/9]"
+        />
+        <div className="absolute inset-0 bg-indigo-950/45" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-4xl text-amber-100 drop-shadow-lg sm:text-5xl" style={{ fontFamily: "'Great Vibes', cursive" }}>
+            The LunaAura Ritual Shop
+          </h1>
+          <p className="mt-3 max-w-xl text-base opacity-90 sm:text-lg">
+            Printable rituals and guides that support relaxation and grounding — instant access, yours to keep.
+          </p>
+          <p className="mt-2 text-sm opacity-70">Digital only. Nothing to ship, nothing to wait for.</p>
+        </div>
       </header>
 
-      {checkoutState === 'success' && (
-        <div className="mb-8 rounded-2xl border border-yellow-200/40 bg-white/10 p-4 text-center backdrop-blur">
-          Thank you — your order is in. It will be prepared within 7–10 business days and shipped with tracking.
-        </div>
-      )}
-      {checkoutState === 'cancelled' && (
-        <div className="mb-8 rounded-2xl border border-white/20 bg-white/5 p-4 text-center backdrop-blur">
-          Checkout was cancelled — your cart is still here whenever you are ready.
+      {overlayClosed && (
+        <div className="mb-8 flex flex-col items-center gap-2 rounded-2xl border border-yellow-200/40 bg-white/10 p-4 text-center backdrop-blur sm:flex-row sm:justify-center">
+          <span>Thank you — your download is in your Library.</span>
+          <Link to="/library" className="font-semibold text-amber-200 underline">
+            Open your Library →
+          </Link>
+          <button onClick={dismissToast} aria-label="Dismiss" className="text-sm opacity-60 underline">
+            Dismiss
+          </button>
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {SHOP_PRODUCTS.map((p) => (
-          <article key={p.id} className="rounded-3xl border border-white/15 bg-white/5 p-6 shadow-xl backdrop-blur">
-            <div className="mb-4 flex h-36 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-950 via-purple-900 to-indigo-900">
-              <span className="px-4 text-center text-3xl text-amber-200" style={{ fontFamily: "'Great Vibes', cursive" }}>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {SHOP_PRODUCTS_ORDERED.map((p) => (
+          <article
+            key={p.id}
+            className="flex flex-col rounded-3xl border border-white/15 bg-white/5 p-6 shadow-xl backdrop-blur"
+          >
+            {/* Square 1:1 cover art (live title text on top); the gradient
+                is the fallback if the image is missing. */}
+            <div
+              className={`relative mb-4 flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${p.gradient}`}
+            >
+              {p.image && (
+                <>
+                  <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-indigo-950/30" />
+                </>
+              )}
+              <span
+                className="relative z-10 px-4 text-center text-3xl text-amber-100 drop-shadow-lg"
+                style={{ fontFamily: "'Great Vibes', cursive" }}
+              >
                 {p.name}
               </span>
             </div>
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-xl font-semibold">{p.name}</h2>
-              <span className="text-lg text-amber-200">${p.price}</span>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="text-xl font-semibold">
+                <Link to={`/shop/${p.slug}`} className="hover:underline">
+                  {p.name}
+                </Link>
+              </h2>
+              <span className="shrink-0 text-lg text-amber-200">{p.priceLabel}</span>
             </div>
             <p className="mt-1 italic opacity-80">{p.tagline}</p>
-            <p className="mt-3 text-sm leading-relaxed opacity-90">{p.description}</p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm opacity-90">
-              {p.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm opacity-80">
-              <span className="font-semibold">In practice:</span> {p.inPractice}
-            </p>
-            <p className="mt-3 text-xs opacity-60">
-              In the box: {p.inBox.join(' · ')}. {p.shipsFrom}
-            </p>
-            <div className="mt-4 flex items-center gap-3">
-              <button
-                onClick={() => add(p.id)}
-                className="rounded-full bg-amber-300 px-5 py-2 font-semibold text-purple-950 transition hover:bg-amber-200"
+            <p className="mt-3 flex-1 text-sm leading-relaxed opacity-90">{p.description}</p>
+            {p.kind === 'guide-family' ? (
+              <Link
+                to={`/shop/${p.slug}`}
+                className="mt-4 inline-block rounded-full bg-amber-300 px-6 py-3 text-center font-semibold text-purple-950 transition hover:bg-amber-200"
               >
-                Add to cart
-              </button>
-              {(cart[p.id] ?? 0) > 0 && (
-                <span className="flex items-center gap-2 text-sm">
-                  <button onClick={() => removeOne(p.id)} className="rounded-full border border-white/30 px-2">
-                    −
-                  </button>
-                  {cart[p.id]} in cart
-                  <button onClick={() => add(p.id)} className="rounded-full border border-white/30 px-2">
-                    +
-                  </button>
-                </span>
-              )}
-            </div>
+                Choose your sign - from $6
+              </Link>
+            ) : (
+              <div className="mt-4">
+                <BuyButton productId={p.id} price={p.price} returnTo={`/shop/${p.slug}`} className="w-full" />
+              </div>
+            )}
           </article>
         ))}
+
+        {/* Ritual Journal — coming soon, waitlist only (no Printful in Phase 1). */}
+        <article className="flex flex-col rounded-3xl border border-dashed border-white/25 bg-white/5 p-6 backdrop-blur">
+          <div className="mb-4 flex aspect-square items-center justify-center rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-950 to-purple-950">
+            <span
+              className="px-4 text-center text-3xl text-amber-100/80"
+              style={{ fontFamily: "'Great Vibes', cursive" }}
+            >
+              Ritual Journal
+            </span>
+          </div>
+          <h2 className="text-xl font-semibold">Ritual Journal</h2>
+          <p className="mt-1 italic opacity-80">Coming soon</p>
+          <p className="mt-3 flex-1 text-sm leading-relaxed opacity-90">
+            A print-on-demand journal with moon-phase prompts — made only after you order it. Join the waitlist and
+            we will tell you when it opens.
+          </p>
+          {waitlistState === 'done' ? (
+            <p className="mt-4 rounded-2xl bg-white/10 p-3 text-sm text-amber-100">
+              You are on the list — we will email you when the journal opens.
+            </p>
+          ) : (
+            <form onSubmit={joinWaitlist} className="mt-4 flex flex-col gap-2">
+              <label htmlFor="journal-waitlist-email" className="sr-only">
+                Email for the Ritual Journal waitlist
+              </label>
+              <input
+                id="journal-waitlist-email"
+                type="email"
+                required
+                value={waitlistEmail}
+                onChange={(e) => setWaitlistEmail(e.target.value)}
+                placeholder="Your email"
+                className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm placeholder:text-[#8e85a8] focus:border-amber-200 focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={waitlistState === 'busy'}
+                className="rounded-full border border-amber-200/60 px-5 py-2 text-sm font-semibold text-amber-100 transition hover:bg-amber-200/10 disabled:opacity-50"
+              >
+                {waitlistState === 'busy' ? 'Joining…' : 'Join the waitlist'}
+              </button>
+              {waitlistState === 'error' && (
+                <p className="text-xs text-red-300">
+                  That did not save — check the email address, or try again later.
+                </p>
+              )}
+            </form>
+          )}
+        </article>
       </div>
 
-      <section className="mt-10 rounded-3xl border border-white/15 bg-white/5 p-6 backdrop-blur">
+      {/* All Access perk — your Moon sign guide, from your birth chart */}
+      <section className="mt-10 rounded-3xl border border-amber-200/30 bg-amber-200/5 p-6 backdrop-blur">
         <h2 className="text-2xl" style={{ fontFamily: "'Great Vibes', cursive" }}>
-          Your cart
+          All Access perk
         </h2>
-        {entries.length === 0 ? (
-          <p className="mt-2 opacity-70">Your cart is empty.</p>
+        {tier === 'all_access' ? (
+          perkState === 'ready' && perk ? (
+            <p className="mt-2 leading-relaxed opacity-90">
+              Your Moon sign guide — <strong>{perk.name}</strong> — is included with your All Access plan and is
+              already waiting in your{' '}
+              <Link to="/library" className="font-semibold text-amber-200 underline">
+                Library
+              </Link>
+              .
+            </p>
+          ) : perkState === 'no-chart' ? (
+            <p className="mt-2 leading-relaxed opacity-90">
+              Your Moon sign guide is included with your All Access plan. Save your birth chart first and it will
+              appear in your{' '}
+              <Link to="/library" className="font-semibold text-amber-200 underline">
+                Library
+              </Link>{' '}
+              —{' '}
+              <Link to="/chart" className="font-semibold text-amber-200 underline">
+                go to your Chart →
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-2 leading-relaxed opacity-90">
+              Your Moon sign guide is included with your All Access plan.
+            </p>
+          )
+        ) : (
+          <p className="mt-2 leading-relaxed opacity-90">
+            All Access members get your Moon sign guide free — the guide for your Moon sign, picked from your birth
+            chart.{' '}
+            <Link to="/pricing" className="font-semibold text-amber-200 underline">
+              See All Access →
+            </Link>
+          </p>
+        )}
+      </section>
+
+      <p className="mt-8 text-center text-sm opacity-70">
+        {isAccount ? (
+          <>
+            Your downloads live in your{' '}
+            <Link to="/library" className="underline">
+              Library
+            </Link>{' '}
+            — re-download anytime.
+          </>
         ) : (
           <>
-            <ul className="mt-3 space-y-1 text-sm">
-              {entries.map(([id, q]) => {
-                const p = SHOP_PRODUCTS.find((x) => x.id === id)
-                if (!p) return null
-                return (
-                  <li key={id} className="flex justify-between">
-                    <span>
-                      {p.name} × {q}
-                    </span>
-                    <span>${p.price * q}</span>
-                  </li>
-                )
-              })}
-            </ul>
-            <div className="mt-3 space-y-1 border-t border-white/10 pt-3 text-sm">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Shipping {subtotal >= FREE_SHIPPING_THRESHOLD ? '(free over $50)' : ''}</span>
-                <span>{shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}</span>
-              </div>
-              <div className="flex justify-between text-base font-semibold">
-                <span>Total</span>
-                <span>${(subtotal + shipping).toFixed(2)}</span>
-              </div>
-            </div>
-            {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
-            <button
-              onClick={checkout}
-              disabled={busy}
-              className="mt-4 rounded-full bg-amber-300 px-6 py-3 font-semibold text-purple-950 transition hover:bg-amber-200 disabled:opacity-50"
-            >
-              {busy ? 'Opening secure checkout…' : 'Checkout'}
-            </button>
-            <p className="mt-3 text-xs opacity-60">
-              Secure checkout on lunaaura.online, powered by Stripe. Shipping address is collected at checkout (US only).
-            </p>
+            <Link to="/login" className="underline">
+              Sign in
+            </Link>{' '}
+            to buy — your downloads live in your Library, ready to re-download anytime.
           </>
         )}
-        <p className="mt-4 text-sm">
-          <Link to="/shop/policies" className="underline">
-            Shipping &amp; Returns
-          </Link>
-        </p>
-      </section>
+      </p>
+      <p className="mt-4 text-center text-sm">
+        <Link to="/shop/policies" className="underline">
+          Delivery &amp; refunds
+        </Link>
+      </p>
+      <ShopDisclaimer className="mt-6 text-center" />
     </div>
   )
 }

@@ -1,14 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
 import { getStripe, priceIdFor, type PaidTier, type Cadence } from './_lib/stripe.js'
-import {
-  parseShopItems,
-  shopSubtotalCents,
-  itemsToMetadata,
-  SHOP_CATALOG,
-  FREE_SHIPPING_THRESHOLD_CENTS,
-  FLAT_SHIPPING_CENTS,
-} from './_lib/shopCatalog.js'
 
 interface Body {
   idToken: string
@@ -31,13 +23,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const body = req.body as Partial<Body> | undefined
-  const rawItems = (body as { items?: unknown } | undefined)?.items
-  const shopItems = parseShopItems(rawItems)
-  if (!body?.idToken || (!shopItems && (!isPaidTier(body.tier) || !isCadence(body.cadence)))) {
-    if (rawItems !== undefined && !shopItems && !isPaidTier(body.tier)) {
-      res.status(400).json({ error: 'Invalid shop items' })
-      return
-    }
+  if (!body?.idToken || !isPaidTier(body.tier) || !isCadence(body.cadence)) {
     res.status(400).json({ error: 'Missing or invalid idToken/tier/cadence' })
     return
   }
@@ -47,7 +33,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const uid = decoded.uid
     const email = decoded.email ?? undefined
 
-    if (decoded.firebase.sign_in_provider === 'anonymous' && !shopItems) {
+    if (decoded.firebase.sign_in_provider === 'anonymous') {
       res.status(400).json({ error: 'Create a real account before subscribing.' })
       return
     }
@@ -68,43 +54,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const origin = (req.headers.origin as string) || `https://${req.headers.host}`
-
-    if (shopItems) {
-      const subtotal = shopSubtotalCents(shopItems)
-      const shippingAmount = subtotal >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : FLAT_SHIPPING_CENTS
-      const session = await stripe.checkout.sessions.create({
-        mode: 'payment',
-        customer: stripeCustomerId,
-        client_reference_id: uid,
-        line_items: shopItems.map((i) => ({
-          price_data: {
-            currency: 'usd',
-            product_data: { name: SHOP_CATALOG[i.id].name },
-            unit_amount: SHOP_CATALOG[i.id].unitAmount,
-          },
-          quantity: i.qty,
-        })),
-        shipping_address_collection: { allowed_countries: ['US'] },
-        shipping_options: [
-          {
-            shipping_rate_data: {
-              type: 'fixed_amount',
-              fixed_amount: { amount: shippingAmount, currency: 'usd' },
-              display_name: shippingAmount === 0 ? 'Free shipping' : 'Standard shipping',
-              delivery_estimate: {
-                minimum: { unit: 'business_day', value: 5 },
-                maximum: { unit: 'business_day', value: 15 },
-              },
-            },
-          },
-        ],
-        allow_promotion_codes: true,
-        success_url: `${origin}/shop?checkout=success`,
-        cancel_url: `${origin}/shop?checkout=cancelled`,
-        metadata: { uid, kind: 'shop', items: itemsToMetadata(shopItems) },
-      })
-      return res.status(200).json({ url: session.url })
-    }
 
     const priceId = priceIdFor(body.tier, body.cadence)
 

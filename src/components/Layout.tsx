@@ -22,6 +22,7 @@ const NAV_LINKS: { to: string; label: string; end?: boolean }[] = [
   { to: '/patterns', label: 'Patterns' },
   { to: '/learn', label: 'Learn' },
   { to: '/shop', label: 'Shop' },
+  { to: '/library', label: 'Library' },
 ]
 
 function AuthNav({
@@ -245,6 +246,11 @@ export default function Layout() {
           <p>
             LunaAura is a spiritual and self-awareness practice tool, not a medical
             device. It doesn&rsquo;t diagnose or treat anything.
+          </p>
+          <p>
+            For relaxation and self-reflection only. Not medical or mental health
+            advice. If you are in crisis, contact a licensed professional or local
+            emergency services.
           </p>
           <p>
             Want a deeper daily practice?{' '}

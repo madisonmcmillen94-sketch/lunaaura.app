@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// LunaAura Firestore rules — Ritual Shop edition (Nov 30, 2026).
+//
+// Deploy with:  firebase deploy --only firestore:rules
+// Project: lunaaura-8cf90 (see .firebaserc). These rules are the ONLY thing
+// standing between a shopper's browser and the database: the server
+// (Vercel functions via the Admin SDK) bypasses rules entirely, so every
+// rule below is about what the *client* may do.
+//
+// Collections covered:
+//   journals        — pre-existing (from README.md, preserved verbatim)
+//   forecasts       — pre-existing (from README.md, preserved verbatim)
+//   natalCharts     — pre-existing (from README.md, preserved verbatim)
+//   users/{uid}     — owner read + onboardedAt writes only; `tier` is
+//                     server-side only and can NEVER be set by a client
+//   users/{uid}/library/{productId} — NEW: owner read only (the Ritual
+//                     Shop Library); purchases are written by the
+//                     Stripe/Gumroad webhooks via the Admin SDK
+//   journalWaitlist — NEW: anyone may CREATE one entry (the Shop waitlist
+//                     card accepts signed-out visitors); no reads, no
+//                     updates, no deletes from clients
+// Everything else (gumroadSales, unclaimedPurchases, pushSubscriptions,
+// companionUsage, …) is server-only and denied to clients by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Pre-existing: journals (README.md, unchanged) ---
+    // Each entry readable/writable only by the anonymous user who owns it,
+    // matched on a `userId` field.
+    match /journals/{entryId} {
+      allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    }
+
+    // --- Pre-existing: forecasts (README.md, unchanged) ---
+    // Public read, no client writes — only the server's Admin SDK writes it.
+    match /forecasts/{day} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // --- Pre-existing: natalCharts (README.md, unchanged) ---
+    // One doc per user, keyed by their own uid — readable/writable only
+    // by that same user.
+    match /natalCharts/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // --- Users: profile doc. ---
+    // The client reads its own profile (tier, email, onboardedAt) and
+    // writes exactly one field: `onboardedAt` (see markOnboarded() in
+    // src/lib/auth.ts). The subscription tier lives on this doc and is
+    // written ONLY by the Stripe webhook via the Admin SDK — a client
+    // must never be able to set, change, or remove `tier`, so any write
+    // that touches that key is denied. The same guard also blocks a
+    // client from touching `stripeCustomerId` or `createdAt` (server-set
+    // fields); only `onboardedAt` may be written by the client.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['onboardedAt']);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onboardedAt']);
+      allow delete: if false;
+    }
+
+    // --- Ritual Shop Library (NEW). ---
+    // Owner read only. Purchases are written by the Stripe webhook
+    // (api/stripe-webhook.ts) and the Gumroad webhook
+    // (api/gumroad-webhook.ts), and claimed via api/claim-purchase.ts —
+    // all through the Admin SDK, which bypasses these rules. A client
+    // can never grant itself a purchase.
+    match /users/{uid}/library/{productId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // --- Ritual Journal waitlist (NEW). ---
+    // The Shop's "Coming soon" card lets any visitor — signed in or not
+    // — leave an email. Create-only, and the entry may contain exactly
+    // two fields: `email` (a string) and `createdAt` (a timestamp, as
+    // written by serverTimestamp() in src/pages/Shop.tsx). No client may
+    // read, update, or delete waitlist entries.
+    // NOTE: this deliberately does NOT require sign-in, because the Shop
+    // waitlist card accepts signed-out visitors. If that ever changes,
+    // add `request.auth != null &&` to the create condition.
+    match /journalWaitlist/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['email', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
+        && request.resource.data.email.size() <= 320
+        && request.resource.data.createdAt is timestamp;
+      allow read, update, delete: if false;
+    }
+  }
+}

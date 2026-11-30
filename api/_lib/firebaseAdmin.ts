@@ -2,6 +2,7 @@ import { initializeApp, getApps, cert, type App } from 'firebase-admin/app'
 import { getFirestore, type Firestore } from 'firebase-admin/firestore'
 import { getAuth, type Auth } from 'firebase-admin/auth'
 import { getMessaging, type Messaging } from 'firebase-admin/messaging'
+import { getStorage, type Storage } from 'firebase-admin/storage'
 
 // Lazy init, matching the hard-won lesson from the Ori Codes build: eager
 // initialization of the Admin SDK at module load / build time can crash
@@ -11,6 +12,8 @@ let app: App | null = null
 let db: Firestore | null = null
 let auth: Auth | null = null
 let messaging: Messaging | null = null
+let storage: Storage | null = null
+let storageBucketName: string | null | undefined = undefined
 
 function getAdminApp(): App {
   if (app) return app
@@ -88,4 +91,43 @@ export function getAdminMessaging(): Messaging {
   if (messaging) return messaging
   messaging = getMessaging(getAdminApp())
   return messaging
+}
+
+/**
+ * Firebase Storage bucket name for shop files. Prefers the explicit
+ * FIREBASE_STORAGE_BUCKET env var, then the conventional
+ * `<projectId>.appspot.com` bucket. Returns null when neither is known —
+ * callers treat that as "Storage not set up yet" (501), not a crash.
+ */
+export function getStorageBucketName(): string | null {
+  if (storageBucketName !== undefined) return storageBucketName
+  const explicit = process.env.FIREBASE_STORAGE_BUCKET
+  if (explicit) {
+    storageBucketName = explicit
+    return storageBucketName
+  }
+  const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
+  let projectId = process.env.FIREBASE_PROJECT_ID
+  if (!projectId && serviceAccountJson) {
+    try {
+      projectId = JSON.parse(serviceAccountJson).project_id as string | undefined
+    } catch {
+      projectId = undefined
+    }
+  }
+  storageBucketName = projectId ? `${projectId}.appspot.com` : null
+  return storageBucketName
+}
+
+/** Server-side Storage handle for signed shop-download URLs. */
+export function getAdminStorage(): Storage {
+  if (storage) return storage
+  const bucket = getStorageBucketName()
+  if (!bucket) {
+    throw new Error(
+      'Storage is not set up. Set FIREBASE_STORAGE_BUCKET (or FIREBASE_PROJECT_ID) in Vercel.'
+    )
+  }
+  storage = getStorage(getAdminApp())
+  return storage
 }

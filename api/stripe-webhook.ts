@@ -2,7 +2,6 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import type Stripe from 'stripe'
 import { getAdminDb } from './_lib/firebaseAdmin.js'
 import { getStripe, tierForPriceId } from './_lib/stripe.js'
-import { parseItemsMetadata, SHOP_CATALOG } from './_lib/shopCatalog.js'
 
 // Vercel's Node runtime needs the RAW request body (not the auto-parsed JSON)
 // to verify a Stripe webhook signature, so body parsing is disabled below
@@ -43,74 +42,6 @@ async function setTier(uid: string, tier: 'free' | 'plus' | 'all_access', subscr
   )
 }
 
-async function handleShopOrder(session: Stripe.Checkout.Session): Promise<void> {
-  const db = getAdminDb()
-  const ref = db.collection('shopOrders').doc(session.id)
-  const existing = await ref.get()
-  if (existing.exists) return
-  const items = parseItemsMetadata(session.metadata?.items)
-  const s = session as unknown as Record<string, any>
-  const shippingDetails = s.shipping_details ?? s.collected_information?.shipping_details ?? null
-  const customerDetails = s.customer_details ?? null
-  const address = shippingDetails?.address ?? null
-  const amountTotal = session.amount_total ?? 0
-  await ref.set({
-    stripeSessionId: session.id,
-    stripePaymentIntent: typeof session.payment_intent === 'string' ? session.payment_intent : null,
-    uid: session.metadata?.uid ?? null,
-    email: customerDetails?.email ?? session.customer_email ?? null,
-    customerName: shippingDetails?.name ?? customerDetails?.name ?? null,
-    shippingAddress: address
-      ? {
-          line1: address.line1 ?? null,
-          line2: address.line2 ?? null,
-          city: address.city ?? null,
-          state: address.state ?? null,
-          postal_code: address.postal_code ?? null,
-          country: address.country ?? null,
-        }
-      : null,
-    items: items.map((i) => ({
-      id: i.id,
-      name: SHOP_CATALOG[i.id].name,
-      unitAmount: SHOP_CATALOG[i.id].unitAmount,
-      qty: i.qty,
-    })),
-    amountTotal,
-    currency: session.currency ?? 'usd',
-    status: 'paid',
-    createdAt: new Date().toISOString(),
-  })
-  try {
-    const apiKey = process.env.RESEND_API_KEY
-    if (!apiKey) return
-    const from = process.env.WELCOME_FROM_EMAIL || 'LunaAura <onboarding@resend.dev>'
-    const to = process.env.SHOP_NOTIFY_EMAIL || 'madisonmcmillen94@gmail.com'
-    const lines = items
-      .map(
-        (i) =>
-          `<li>${SHOP_CATALOG[i.id].name} × ${i.qty} — $${((SHOP_CATALOG[i.id].unitAmount * i.qty) / 100).toFixed(2)}</li>`,
-      )
-      .join('')
-    const addr = address
-      ? `${shippingDetails?.name ?? ''}<br/>${address.line1 ?? ''}${address.line2 ? '<br/>' + address.line2 : ''}<br/>${address.city ?? ''}, ${address.state ?? ''} ${address.postal_code ?? ''}`
-      : 'No shipping address collected'
-    const html = `<h2>New LunaAura shop order</h2><p><strong>Total paid:</strong> $${(amountTotal / 100).toFixed(2)}</p><ul>${lines}</ul><p><strong>Ship to:</strong><br/>${addr}</p><p><strong>Customer email:</strong> ${customerDetails?.email ?? session.customer_email ?? ''}</p><p>Order ID (Stripe session): ${session.id}</p><p>Next step: follow the fulfillment runbook — wait until the Stripe payout is available, then place the order in CJ Dropshipping.</p>`
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: `New LunaAura shop order — $${(amountTotal / 100).toFixed(2)}`,
-        html,
-      }),
-    })
-  } catch {
-    // Email failure must not fail the webhook — the order is already recorded in Firestore.
-  }
-}
-
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' })
@@ -138,10 +69,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
-        if (session.metadata?.kind === 'shop') {
-          await handleShopOrder(session)
-          break
-        }
+        // NOTE: the old physical-shop branch was removed with the Ritual
+        // Shop rebuild — shop purchases now come through Gumroad
+        // (api/gumroad-webhook.ts) and land in the buyer's Library.
         if (session.mode !== 'subscription') break
         const uid = await resolveUid(session.metadata?.firebaseUid, (session.customer as string) ?? null)
         const tier = (session.metadata?.tier as 'plus' | 'all_access' | undefined) ?? null

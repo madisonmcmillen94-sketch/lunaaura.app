@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// LunaAura Storage rules — Ritual Shop edition (Nov 30, 2026).
+//
+// Deploy with:  firebase deploy --only storage
+// Project: lunaaura-8cf90 (see .firebaserc).
+//
+// Shop PDFs live in Storage under `shop/` (uploaded by
+// scripts/upload-shop-to-storage.mjs) and are served ONLY through the
+// server endpoint /api/shop-download.ts, which verifies the caller's ID
+// token + Library entitlement and returns a 15-minute signed URL. No
+// browser, app, or other client may read or write anything in Storage
+// directly — the client code (src/) uses no Storage at all (only the
+// Admin SDK in api/_lib/firebaseAdmin.ts), so a default-deny for the
+// whole bucket is safe. If a future feature needs client Storage access,
+// add a narrowly-scoped rule for that path instead of opening this up.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Shop files: private. Served only via signed URLs from the server.
+    match /shop/{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Everything else: denied by default. Nothing in the app reads or
+    // writes Storage from the client today.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
