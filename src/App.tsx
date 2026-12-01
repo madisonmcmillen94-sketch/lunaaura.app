@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Layout from './components/Layout'
 import OnboardingTour from './components/OnboardingTour'
@@ -22,7 +22,6 @@ const Library = lazy(() => import('./pages/Library'))
 const ShopPolicies = lazy(() => import('./pages/ShopPolicies'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Breathe = lazy(() => import('./pages/Breathe'))
-const Synastry = lazy(() => import('./pages/Synastry'))
 const Companion = lazy(() => import('./pages/Companion'))
 
 // Import your new landing page (adjust the path if you saved it in /pages instead of /components)
@@ -96,14 +95,8 @@ export default function App() {
                 </RequireAccount>
               }
             />
-            <Route
-              path="/synastry"
-              element={
-                <RequireAccount>
-                  <Synastry />
-                </RequireAccount>
-              }
-            />
+            {/* Synastry was removed Dec 1, 2026 — old links land on Chart. */}
+            <Route path="/synastry" element={<Navigate to="/chart" replace />} />
             <Route
               path="/companion"
               element={

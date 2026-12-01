@@ -143,7 +143,6 @@ const LandingPage = () => {
               <li>✓ Unlimited nervous-system journal</li>
               <li>✓ Full natal chart</li>
               <li>✓ Personal daily transits + somatic practice guidance</li>
-              <li>✓ Synastry — compare your chart with a friend or partner's</li>
             </ul>
             <button className="btn-solid" onClick={() => handleChoose('plus')} disabled={loadingTier === 'plus'}>{loadingTier === 'plus' ? 'Loading…' : 'Choose Plus'}</button>
           </div>
@@ -157,7 +156,6 @@ const LandingPage = () => {
               <li>✓ Unlimited nervous-system journal</li>
               <li>✓ Full natal chart</li>
               <li>✓ Personal daily transits + somatic practice guidance</li>
-              <li>✓ Synastry — compare your chart with a friend or partner's</li>
               <li>✓ Your patterns dashboard (journal x transits, over time)</li>
               <li>✓ Ask your chart — an AI companion grounded in your real placements</li>
             </ul>

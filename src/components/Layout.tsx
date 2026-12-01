@@ -16,7 +16,6 @@ const NAV_LINKS: { to: string; label: string; end?: boolean }[] = [
   { to: '/forecast', label: 'Forecast', end: true },
   { to: '/journal', label: 'Journal' },
   { to: '/chart', label: 'Chart' },
-  { to: '/synastry', label: 'Synastry' },
   { to: '/breathe', label: 'Breathe' },
   { to: '/companion', label: 'Ask' },
   { to: '/patterns', label: 'Patterns' },
