@@ -35,12 +35,24 @@ export const GUMROAD_OVERLAY_SCRIPT = 'https://gumroad.com/js/gumroad.js'
  */
 export const GUMROAD_PRODUCTS: Record<string, string | null> = {
   'moon-phase-release-rituals': 'https://9039124990590.gumroad.com/l/tpawqh?wanted=true',
-  'nervous-system-reset-cards': null,
-  'ritual-planner': null,
+  'nervous-system-reset-cards': 'https://9039124990590.gumroad.com/l/lasiwn?wanted=true',
+  'ritual-planner': 'https://9039124990590.gumroad.com/l/olwldy?wanted=true',
   'new-moon-starter-kit': 'https://9039124990590.gumroad.com/l/gyeoh?wanted=true',
-  [GUIDE_BUNDLE_ID]: null,
+  [GUIDE_BUNDLE_ID]: 'https://9039124990590.gumroad.com/l/duvcek?wanted=true',
   // One entry per Moon sign guide ($6 each).
   ...Object.fromEntries(MOON_SIGNS.map((sign) => [guideVariantId(sign), null as string | null])),
+  'moon-sign-body-guide-aries': 'https://9039124990590.gumroad.com/l/bxcefj?wanted=true',
+  'moon-sign-body-guide-taurus': 'https://9039124990590.gumroad.com/l/nzyyfg?wanted=true',
+  'moon-sign-body-guide-gemini': 'https://9039124990590.gumroad.com/l/plxmwn?wanted=true',
+  'moon-sign-body-guide-cancer': 'https://9039124990590.gumroad.com/l/lrcohq?wanted=true',
+  'moon-sign-body-guide-leo': 'https://9039124990590.gumroad.com/l/fbtcno?wanted=true',
+  'moon-sign-body-guide-virgo': 'https://9039124990590.gumroad.com/l/uagrm?wanted=true',
+  'moon-sign-body-guide-libra': 'https://9039124990590.gumroad.com/l/zajfcx?wanted=true',
+  'moon-sign-body-guide-scorpio': 'https://9039124990590.gumroad.com/l/nmrgp?wanted=true',
+  'moon-sign-body-guide-sagittarius': 'https://9039124990590.gumroad.com/l/zqfnb?wanted=true',
+  'moon-sign-body-guide-capricorn': 'https://9039124990590.gumroad.com/l/tfbnxc?wanted=true',
+  'moon-sign-body-guide-aquarius': 'https://9039124990590.gumroad.com/l/lmist?wanted=true',
+  'moon-sign-body-guide-pisces': 'https://9039124990590.gumroad.com/l/wiefen?wanted=true',
 }
 
 /** The Gumroad checkout URL for a product, or null when it is not configured yet. */
