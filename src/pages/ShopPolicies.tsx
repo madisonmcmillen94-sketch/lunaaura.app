@@ -1,5 +1,5 @@
 // Delivery & refunds — the Ritual Shop sells digital products only.
-// Nothing ships. Files are delivered instantly and kept in the Library.
+// Nothing ships. Files are delivered instantly and kept in Resources.
 
 import { Link } from 'react-router-dom'
 import ShopDisclaimer from '../components/ShopDisclaimer'
@@ -14,9 +14,9 @@ export default function ShopPolicies() {
 
       <h2 className="mt-8 text-xl font-semibold">How do I get my download?</h2>
       <p className="mt-2 leading-relaxed opacity-90">
-        Instantly. After payment, Gumroad emails the file to you right away, and the same file is kept in your{' '}
-        <Link to="/library" className="underline">
-          Library
+        Instantly. After payment, Gumroad emails the file to you right away, and the same file is kept in{' '}
+        <Link to="/resources" className="underline">
+          Resources
         </Link>{' '}
         so you can re-download it anytime — no waiting, no shipping, nothing to track.
       </p>
@@ -24,7 +24,7 @@ export default function ShopPolicies() {
       <h2 className="mt-6 text-xl font-semibold">What if I bought with a different email?</h2>
       <p className="mt-2 leading-relaxed opacity-90">
         Purchases are matched to accounts by email. If you checked out with a different email than your LunaAura
-        account uses, open your Library and use &ldquo;Claim my purchase&rdquo; — we will look for the purchase under
+        account uses, open Resources and use &ldquo;Claim my purchase&rdquo; — we will look for the purchase under
         your account&rsquo;s email and add it for you.
       </p>
 
@@ -38,7 +38,7 @@ export default function ShopPolicies() {
       <h2 className="mt-6 text-xl font-semibold">What does the All Access perk include?</h2>
       <p className="mt-2 leading-relaxed opacity-90">
         All Access members get <strong>your Moon sign guide</strong> free — the guide for the Moon sign in your
-        saved birth chart. It is already waiting in the Library, no purchase needed.
+        saved birth chart. It is already waiting in Resources, no purchase needed.
       </p>
 
       <h2 className="mt-6 text-xl font-semibold">Is this the same as my LunaAura membership?</h2>

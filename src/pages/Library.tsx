@@ -1,6 +1,8 @@
-// Library — the only place downloads live.
-//
-// Signed-in only (route is wrapped in RequireAccount). Lists everything
+// Library — the only place downloads live. It no longer has its own
+// route: it renders as the "Your library" tab inside Resources
+// (src/pages/Resources.tsx), which handles the signed-out state —
+// this component assumes a signed-in user (load() early-returns
+// without one, so rendering it signed-out would spin forever).
 // the shopper owns: purchases recorded by the Gumroad webhook (and the
 // Stripe webhook, when it writes shop entitlements), plus the All Access
 // perk — your Moon sign guide, picked from your saved birth chart —

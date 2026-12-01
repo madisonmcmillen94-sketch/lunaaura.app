@@ -19,9 +19,8 @@ const NAV_LINKS: { to: string; label: string; end?: boolean }[] = [
   { to: '/breathe', label: 'Breathe' },
   { to: '/companion', label: 'Ask' },
   { to: '/patterns', label: 'Patterns' },
-  { to: '/learn', label: 'Learn' },
   { to: '/shop', label: 'Shop' },
-  { to: '/library', label: 'Library' },
+  { to: '/resources', label: 'Resources' },
 ]
 
 function AuthNav({

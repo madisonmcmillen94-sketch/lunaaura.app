@@ -30,17 +30,17 @@ export default function ShopThankYou() {
             Thank you
           </h1>
           <p className="mt-3 leading-relaxed opacity-90">
-            Your download is on its way — Gumroad emails the file right after payment, and it is also kept in your
-            Library so you can re-download it anytime.
+            Your download is on its way — Gumroad emails the file right after payment, and it is also kept in
+            Resources so you can re-download it anytime.
           </p>
         </>
       )}
       <p className="mt-8">
         <Link
-          to="/library"
+          to="/resources"
           className="inline-block rounded-full bg-amber-300 px-6 py-3 font-semibold text-purple-950 transition hover:bg-amber-200"
         >
-          Open your Library →
+          Open Resources →
         </Link>
       </p>
       <p className="mt-4 text-sm">

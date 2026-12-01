@@ -55,9 +55,9 @@ export default function ShopProduct() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       {overlayClosed && (
         <div className="mb-8 flex flex-col items-center gap-2 rounded-2xl border border-yellow-200/40 bg-white/10 p-4 text-center backdrop-blur sm:flex-row sm:justify-center">
-          <span>Thank you — your download is in your Library.</span>
-          <Link to="/library" className="font-semibold text-amber-200 underline">
-            Open your Library →
+          <span>Thank you — your download is in Resources.</span>
+          <Link to="/resources" className="font-semibold text-amber-200 underline">
+            Open Resources →
           </Link>
           <button onClick={dismissToast} aria-label="Dismiss" className="text-sm opacity-60 underline">
             Dismiss
@@ -166,9 +166,9 @@ export default function ShopProduct() {
       <div className="mt-8">
         <BuyButton productId={buyProductId} price={buyPrice} returnTo={`/shop/${product.slug}`} className="w-full sm:w-auto" />
         <p className="mt-3 text-sm opacity-70">
-          Buying: {buyLabel}. Access is instant — your file is delivered right after payment and kept in your{' '}
-          <Link to="/library" className="underline">
-            Library
+          Buying: {buyLabel}. Access is instant — your file is delivered right after payment and kept in{' '}
+          <Link to="/resources" className="underline">
+            Resources
           </Link>{' '}
           for re-downloads.
         </p>

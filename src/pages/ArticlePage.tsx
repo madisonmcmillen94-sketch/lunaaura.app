@@ -19,7 +19,7 @@ export default function ArticlePage() {
     return (
       <div className="max-w-2xl mx-auto px-5 py-12">
         <p className="text-[#c9c2dd]">Article not found.</p>
-        <Link to="/learn" className="text-[#caa6ff] underline">
+        <Link to="/resources?tab=learn" className="text-[#caa6ff] underline">
           Back to Learn
         </Link>
       </div>
@@ -28,7 +28,7 @@ export default function ArticlePage() {
 
   return (
     <div className="max-w-2xl mx-auto px-5 py-12">
-      <Link to="/learn" className="text-sm text-[#b6acd1] hover:text-[#e9d9ff]">
+      <Link to="/resources?tab=learn" className="text-sm text-[#b6acd1] hover:text-[#e9d9ff]">
         ← Learn
       </Link>
       <h1 className="text-3xl font-display mt-4 mb-2">{article.title}</h1>

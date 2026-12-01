@@ -1,7 +1,7 @@
 // Ritual Shop landing page — digital products only, zero inventory.
 //
 // Shopper flow: browse → Buy button (Gumroad overlay, same page) → the
-// file is delivered by Gumroad and also lands in the Library for
+// file is delivered by Gumroad and also lands in Resources for
 // re-downloads. Sign-in is required before purchase; the Buy button
 // handles that. Nothing here ships, nothing is stocked.
 
@@ -95,9 +95,9 @@ export default function Shop() {
 
       {overlayClosed && (
         <div className="mb-8 flex flex-col items-center gap-2 rounded-2xl border border-yellow-200/40 bg-white/10 p-4 text-center backdrop-blur sm:flex-row sm:justify-center">
-          <span>Thank you — your download is in your Library.</span>
-          <Link to="/library" className="font-semibold text-amber-200 underline">
-            Open your Library →
+          <span>Thank you — your download is in Resources.</span>
+          <Link to="/resources" className="font-semibold text-amber-200 underline">
+            Open Resources →
           </Link>
           <button onClick={dismissToast} aria-label="Dismiss" className="text-sm opacity-60 underline">
             Dismiss
@@ -214,18 +214,18 @@ export default function Shop() {
           perkState === 'ready' && perk ? (
             <p className="mt-2 leading-relaxed opacity-90">
               Your Moon sign guide — <strong>{perk.name}</strong> — is included with your All Access plan and is
-              already waiting in your{' '}
-              <Link to="/library" className="font-semibold text-amber-200 underline">
-                Library
+              already waiting in{' '}
+              <Link to="/resources" className="font-semibold text-amber-200 underline">
+                Resources
               </Link>
               .
             </p>
           ) : perkState === 'no-chart' ? (
             <p className="mt-2 leading-relaxed opacity-90">
               Your Moon sign guide is included with your All Access plan. Save your birth chart first and it will
-              appear in your{' '}
-              <Link to="/library" className="font-semibold text-amber-200 underline">
-                Library
+              appear in{' '}
+              <Link to="/resources" className="font-semibold text-amber-200 underline">
+                Resources
               </Link>{' '}
               —{' '}
               <Link to="/chart" className="font-semibold text-amber-200 underline">
@@ -251,9 +251,9 @@ export default function Shop() {
       <p className="mt-8 text-center text-sm opacity-70">
         {isAccount ? (
           <>
-            Your downloads live in your{' '}
-            <Link to="/library" className="underline">
-              Library
+            Your downloads live in{' '}
+            <Link to="/resources" className="underline">
+              Resources
             </Link>{' '}
             — re-download anytime.
           </>
@@ -262,7 +262,7 @@ export default function Shop() {
             <Link to="/login" className="underline">
               Sign in
             </Link>{' '}
-            to buy — your downloads live in your Library, ready to re-download anytime.
+            to buy — your downloads live in Resources, ready to re-download anytime.
           </>
         )}
       </p>
