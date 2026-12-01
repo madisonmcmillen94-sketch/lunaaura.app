@@ -71,7 +71,7 @@ export default function Library() {
     load()
   }, [load])
 
-  /** Downloads go through /api/shop-download (signed Storage URL, after
+  /** Downloads go through /api/shop?action=download (signed Storage URL, after
    * the server checks the entitlement). Until Storage is set up, the
    * endpoint falls back to the public file URL — see downloads.ts. */
   async function download(productId: string, file: DownloadFile) {

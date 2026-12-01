@@ -25,7 +25,7 @@
 // by email, and writes users/{uid}/library/{productId}. If no account
 // exists for that email, the sale is stored in `unclaimedPurchases` and
 // the buyer can claim it from the Library once they have an account
-// (see api/claim-purchase.ts).
+// (see api/shop.ts, action=claim).
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'

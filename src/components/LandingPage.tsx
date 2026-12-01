@@ -33,7 +33,7 @@ const LandingPage = () => {
 
   // Same checkout flow as src/pages/Pricing.tsx handleChoose: visitors
   // without a real (non-anonymous) account go to /signup first, because
-  // /api/create-checkout-session rejects anonymous tokens.
+  // /api/billing-session?type=checkout rejects anonymous tokens.
   async function handleChoose(target: 'plus' | 'all_access') {
     setError(null);
 
@@ -46,7 +46,7 @@ const LandingPage = () => {
     try {
       const idToken = await auth.currentUser?.getIdToken();
       if (!idToken) throw new Error('not signed in');
-      const res = await fetch('/api/create-checkout-session', {
+      const res = await fetch('/api/billing-session?type=checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken, tier: target, cadence }),

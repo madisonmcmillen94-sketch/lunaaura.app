@@ -3,7 +3,7 @@
 //
 // Entitlements live in Firestore under `users/{uid}/library/{productId}`.
 // They are written server-side only: the Gumroad webhook
-// (api/gumroad-webhook.ts) and the claim endpoint (api/claim-purchase.ts)
+// (api/gumroad-webhook.ts) and the claim endpoint (api/shop.ts, action=claim)
 // use the Admin SDK. The client only reads its own library here.
 //
 // NOTE ON FIRESTORE RULES: the client needs read access to its own
@@ -119,7 +119,7 @@ export function perkLibraryItemFor(sign: ZodiacSign): LibraryItem {
  * Throws on network/server errors — callers show the message honestly.
  */
 export async function claimPurchases(idToken: string): Promise<string[]> {
-  const res = await fetch('/api/claim-purchase', {
+  const res = await fetch('/api/shop?action=claim', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken }),

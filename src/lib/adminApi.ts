@@ -1,6 +1,7 @@
 import { auth } from './firebase'
 
-// Thin client for the /api/admin/* endpoints. Every call attaches the
+// Thin client for the /api/admin endpoint (one function, routed by the
+// `action` query param — see api/admin.ts). Every call attaches the
 // signed-in visitor's Firebase ID token; the server is what actually decides
 // whether that token belongs to an admin (see api/lib/adminAuth.ts). This
 // file has no access-control logic of its own on purpose.
@@ -49,7 +50,7 @@ export interface AdminLookupResult {
 }
 
 export function adminLookup(email: string): Promise<AdminLookupResult> {
-  return authedFetch(`/api/admin/lookup?email=${encodeURIComponent(email)}`)
+  return authedFetch(`/api/admin?action=lookup&email=${encodeURIComponent(email)}`)
 }
 
 export interface AdminResetChartResult {
@@ -60,7 +61,7 @@ export interface AdminResetChartResult {
 }
 
 export function adminResetChart(uid: string): Promise<AdminResetChartResult> {
-  return authedFetch('/api/admin/reset-chart', {
+  return authedFetch('/api/admin?action=reset-chart', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ uid }),
@@ -74,7 +75,7 @@ export interface AdminSetTierResult {
 }
 
 export function adminSetTier(uid: string, tier: 'free' | 'plus' | 'all_access'): Promise<AdminSetTierResult> {
-  return authedFetch('/api/admin/set-tier', {
+  return authedFetch('/api/admin?action=set-tier', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ uid, tier }),
@@ -90,5 +91,5 @@ export interface AdminStats {
 }
 
 export function adminStats(): Promise<AdminStats> {
-  return authedFetch('/api/admin/stats')
+  return authedFetch('/api/admin?action=stats')
 }

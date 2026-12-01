@@ -1,3 +1,82 @@
+// Shop endpoints — one function, routed by the `action` query param.
+//
+// Merged (Dec 1, 2026) from api/claim-purchase.ts and api/shop-download.ts
+// so the app fits Vercel Hobby's 12-functions-per-deployment limit. Each
+// branch below is the original handler moved verbatim — same method checks,
+// same validation, same auth/entitlement logic, same response shapes.
+// Only the URL changed:
+//   POST /api/shop?action=claim     { idToken }
+//   POST /api/shop?action=download  { idToken, productId, file }
+// Callers: src/lib/library.ts (claim), src/lib/downloads.ts (download).
+
+import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { getAdminAuth, getAdminDb, getAdminStorage, getStorageBucketName } from './_lib/firebaseAdmin.js'
+
+// Claim — moves Gumroad sales that were bought with a different email (or
+// before the buyer had an account) into the signed-in account's Library.
+//
+// The client sends its Firebase idToken. The server verifies it, takes the
+// account's email, and moves every `unclaimedPurchases` doc with that
+// email into users/{uid}/library/{productId}. Nothing is matched by a
+// user-supplied email — only the verified account email — so one account
+// cannot claim another buyer's purchases.
+async function handleClaim(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed' })
+    return
+  }
+
+  const idToken = (req.body as { idToken?: unknown } | undefined)?.idToken
+  if (typeof idToken !== 'string' || !idToken) {
+    res.status(400).json({ error: 'Missing idToken' })
+    return
+  }
+
+  try {
+    const decoded = await getAdminAuth().verifyIdToken(idToken)
+    const uid = decoded.uid
+    const email = (decoded.email ?? '').trim().toLowerCase()
+    if (!email) {
+      res.status(400).json({ error: 'This account has no email to match purchases against' })
+      return
+    }
+
+    const db = getAdminDb()
+    const snap = await db.collection('unclaimedPurchases').where('email', '==', email).get()
+    const claimed: string[] = []
+
+    for (const docSnap of snap.docs) {
+      const data = docSnap.data()
+      const productId = data.productId as string | undefined
+      if (!productId) continue
+      await db
+        .collection('users')
+        .doc(uid)
+        .collection('library')
+        .doc(productId)
+        .set(
+          {
+            productId,
+            name: data.name ?? productId,
+            source: 'claim',
+            saleId: data.saleId ?? docSnap.id,
+            email,
+            purchasedAt: data.purchasedAt ?? new Date().toISOString(),
+            claimedAt: new Date().toISOString(),
+          },
+          { merge: true },
+        )
+      await docSnap.ref.delete()
+      claimed.push(productId)
+    }
+
+    res.status(200).json({ claimed })
+  } catch (err) {
+    console.error('Claim failed', err)
+    res.status(500).json({ error: 'Could not check for purchases — try again in a moment.' })
+  }
+}
+
 // Secure shop downloads — GET a short-lived signed Firebase Storage URL.
 //
 // The Library never links product PDFs directly. The client POSTs its ID
@@ -17,9 +96,6 @@
 //   3. Add the Storage rules (deny all client reads under shop/) —
 //      files are served only through this endpoint.
 //   4. Verify a signed URL works, then the public files can be removed.
-
-import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { getAdminAuth, getAdminDb, getAdminStorage, getStorageBucketName } from './_lib/firebaseAdmin.js'
 
 // Files each product is allowed to serve, by product id. The Starter Kit
 // serves its own guide plus the three files inside it; the Planner serves
@@ -45,7 +121,7 @@ function guideFile(sign: string): string {
   return `shop/moon-sign-guide-${sign.toLowerCase()}.pdf`
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handleDownload(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' })
     return
@@ -129,4 +205,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.error('shop-download failed', err)
     res.status(500).json({ error: 'Download failed — try again in a moment.' })
   }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const action = req.query.action
+  if (action === 'claim') return handleClaim(req, res)
+  if (action === 'download') return handleDownload(req, res)
+  res.status(400).json({ error: 'Unknown shop action' })
 }

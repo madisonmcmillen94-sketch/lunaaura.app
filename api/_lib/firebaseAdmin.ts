@@ -119,7 +119,7 @@ export function getStorageBucketName(): string | null {
   return storageBucketName
 }
 
-/** Server-side Storage handle for signed shop-download URLs. */
+/** Server-side Storage handle for signed shop download URLs. */
 export function getAdminStorage(): Storage {
   if (storage) return storage
   const bucket = getStorageBucketName()

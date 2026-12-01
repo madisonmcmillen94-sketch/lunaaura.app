@@ -8,7 +8,7 @@
 //   node scripts/upload-shop-to-storage.mjs
 //
 // The files stay PRIVATE in Storage (no public reads) — shoppers get
-// them only through /api/shop-download, which returns a 15-minute signed
+// them only through /api/shop?action=download, which returns a 15-minute signed
 // URL after checking their Library entitlement. Do not make the bucket or
 // the shop/ prefix public.
 //
@@ -84,4 +84,4 @@ for await (const path of walk(SHOP_DIR)) {
   uploaded++
 }
 console.log(`\nDone. Uploaded ${uploaded}, skipped ${skipped} (already in Storage at the same size).`)
-console.log('Next: add the Storage rules (deny all client reads under shop/) and verify /api/shop-download returns a signed URL.')
+console.log('Next: add the Storage rules (deny all client reads under shop/) and verify /api/shop?action=download returns a signed URL.')

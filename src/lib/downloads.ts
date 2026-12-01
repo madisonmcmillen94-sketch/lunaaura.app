@@ -10,7 +10,7 @@
 // for the all-12 bundle (GUIDE_BUNDLE_ID).
 //
 // STORAGE TRANSITION (Nov 30, 2026): public files are a stopgap. The
-// Library should fetch downloads through /api/shop-download, which
+// Library should fetch downloads through /api/shop?action=download, which
 // verifies the caller's ID token and Library entitlement and returns a
 // short-lived signed Firebase Storage URL (see requestSecureDownload
 // below). Until the PDFs are uploaded to Storage and that endpoint is
@@ -78,7 +78,7 @@ export function getDownloadUrl(productId: string): string | null {
 export interface DownloadFile {
   label: string
   url: string
-  /** Storage object path for /api/shop-download, e.g. 'shop/ritual-planner-january-2027.pdf'. */
+  /** Storage object path for /api/shop?action=download, e.g. 'shop/ritual-planner-january-2027.pdf'. */
   storagePath: string
 }
 
@@ -140,7 +140,7 @@ export type SecureDownloadResult =
   | { ok: false; error: string }
 
 /**
- * Asks /api/shop-download for a signed Storage URL for a file the
+ * Asks /api/shop?action=download for a signed Storage URL for a file the
  * caller owns. The endpoint verifies the ID token and the Library
  * entitlement server-side. While Storage is not yet set up the endpoint
  * answers 501 (storage_not_configured) and the caller falls back to the
@@ -153,7 +153,7 @@ export async function requestSecureDownload(
   file: DownloadFile,
 ): Promise<SecureDownloadResult> {
   try {
-    const res = await fetch('/api/shop-download', {
+    const res = await fetch('/api/shop?action=download', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ idToken, productId, file: file.storagePath }),

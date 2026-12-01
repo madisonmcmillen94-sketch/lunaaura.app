@@ -69,7 +69,7 @@ service cloud.firestore {
     // --- Ritual Shop Library (NEW). ---
     // Owner read only. Purchases are written by the Stripe webhook
     // (api/stripe-webhook.ts) and the Gumroad webhook
-    // (api/gumroad-webhook.ts), and claimed via api/claim-purchase.ts —
+    // (api/gumroad-webhook.ts), and claimed via api/shop.ts (action=claim) —
     // all through the Admin SDK, which bypasses these rules. A client
     // can never grant itself a purchase.
     match /users/{uid}/library/{productId} {

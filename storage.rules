@@ -7,7 +7,7 @@ rules_version = '2';
 //
 // Shop PDFs live in Storage under `shop/` (uploaded by
 // scripts/upload-shop-to-storage.mjs) and are served ONLY through the
-// server endpoint /api/shop-download.ts, which verifies the caller's ID
+// server endpoint /api/shop?action=download, which verifies the caller's ID
 // token + Library entitlement and returns a 15-minute signed URL. No
 // browser, app, or other client may read or write anything in Storage
 // directly — the client code (src/) uses no Storage at all (only the

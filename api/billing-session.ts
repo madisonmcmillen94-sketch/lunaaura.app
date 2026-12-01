@@ -1,8 +1,19 @@
+// Stripe billing sessions — one function, routed by the `type` query param.
+//
+// Merged (Dec 1, 2026) from api/create-checkout-session.ts and
+// api/create-portal-session.ts so the app fits Vercel Hobby's
+// 12-functions-per-deployment limit. Each branch below is the original
+// handler moved verbatim — same method checks, same validation, same
+// Stripe calls, same response shapes. Only the URL changed:
+//   POST /api/billing-session?type=checkout  { idToken, tier, cadence }
+//   POST /api/billing-session?type=portal    { idToken }
+// Callers: src/pages/Pricing.tsx, src/components/LandingPage.tsx.
+
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
 import { getStripe, priceIdFor, type PaidTier, type Cadence } from './_lib/stripe.js'
 
-interface Body {
+interface CheckoutBody {
   idToken: string
   tier: PaidTier
   cadence: Cadence
@@ -16,13 +27,16 @@ function isCadence(v: unknown): v is Cadence {
   return v === 'monthly' || v === 'yearly'
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+// POST /api/billing-session?type=checkout
+// Starts a Stripe Checkout Session for a paid tier (or swaps the price on
+// an existing subscription in place instead of double-billing).
+async function handleCheckout(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' })
     return
   }
 
-  const body = req.body as Partial<Body> | undefined
+  const body = req.body as Partial<CheckoutBody> | undefined
   if (!body?.idToken || !isPaidTier(body.tier) || !isCadence(body.cadence)) {
     res.status(400).json({ error: 'Missing or invalid idToken/tier/cadence' })
     return
@@ -110,4 +124,51 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.error(err)
     res.status(500).json({ error: 'Could not start checkout — try again in a moment.' })
   }
+}
+
+// POST /api/billing-session?type=portal
+// Lets a subscriber manage or cancel their own subscription via Stripe's
+// hosted billing portal -- required so "cancel anytime" is actually true,
+// not just a line in the pricing copy.
+async function handlePortal(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed' })
+    return
+  }
+
+  const { idToken } = (req.body as { idToken?: string }) ?? {}
+  if (!idToken) {
+    res.status(400).json({ error: 'Missing idToken' })
+    return
+  }
+
+  try {
+    const decoded = await getAdminAuth().verifyIdToken(idToken)
+    const db = getAdminDb()
+    const userSnap = await db.collection('users').doc(decoded.uid).get()
+    const stripeCustomerId = userSnap.data()?.stripeCustomerId as string | undefined
+
+    if (!stripeCustomerId) {
+      res.status(400).json({ error: 'No subscription on file for this account yet.' })
+      return
+    }
+
+    const origin = (req.headers.origin as string) || `https://${req.headers.host}`
+    const session = await getStripe().billingPortal.sessions.create({
+      customer: stripeCustomerId,
+      return_url: `${origin}/pricing`,
+    })
+
+    res.status(200).json({ url: session.url })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: 'Could not open the billing portal — try again in a moment.' })
+  }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const type = req.query.type
+  if (type === 'checkout') return handleCheckout(req, res)
+  if (type === 'portal') return handlePortal(req, res)
+  res.status(400).json({ error: 'Unknown billing session type' })
 }

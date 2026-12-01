@@ -71,7 +71,7 @@ export default function Pricing() {
     try {
       const idToken = await auth.currentUser?.getIdToken()
       if (!idToken) throw new Error('not signed in')
-      const res = await fetch('/api/create-checkout-session', {
+      const res = await fetch('/api/billing-session?type=checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken, tier: target, cadence }),
@@ -120,7 +120,7 @@ export default function Pricing() {
     setPortalLoading(true)
     try {
       const idToken = await auth.currentUser?.getIdToken()
-      const res = await fetch('/api/create-portal-session', {
+      const res = await fetch('/api/billing-session?type=portal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
