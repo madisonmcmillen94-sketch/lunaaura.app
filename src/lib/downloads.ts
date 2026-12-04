@@ -33,6 +33,7 @@ export const DOWNLOAD_FILES: Record<string, string | null> = {
   'moon-phase-release-rituals': '/shop/moon-phase-release-rituals.pdf',
   'nervous-system-reset-cards': '/shop/nervous-system-reset-cards.pdf',
   'new-moon-starter-kit': '/shop/new-moon-starter-kit.pdf',
+  'body-chart-guide': '/shop/body-chart-guide.pdf',
   [GUIDE_BUNDLE_ID]: '/shop/moon-sign-body-guides-all-12.pdf',
   // One entry per Moon sign guide.
   ...Object.fromEntries(

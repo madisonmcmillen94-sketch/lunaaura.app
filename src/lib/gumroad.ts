@@ -38,6 +38,7 @@ export const GUMROAD_PRODUCTS: Record<string, string | null> = {
   'nervous-system-reset-cards': 'https://9039124990590.gumroad.com/l/lasiwn?wanted=true',
   'ritual-planner': 'https://9039124990590.gumroad.com/l/olwldy?wanted=true',
   'new-moon-starter-kit': 'https://9039124990590.gumroad.com/l/gyeoh?wanted=true',
+  'body-chart-guide': 'https://9039124990590.gumroad.com/l/body-chart-guide?wanted=true',
   [GUIDE_BUNDLE_ID]: 'https://9039124990590.gumroad.com/l/duvcek?wanted=true',
   // One entry per Moon sign guide ($6 each).
   ...Object.fromEntries(MOON_SIGNS.map((sign) => [guideVariantId(sign), null as string | null])),

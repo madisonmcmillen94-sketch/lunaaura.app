@@ -130,6 +130,26 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     kind: 'single',
   },
   {
+    id: 'body-chart-guide',
+    slug: 'body-chart-guide',
+    name: 'The Body Chart Guide',
+    price: 9,
+    priceLabel: '$9',
+    tagline: 'Map what your body is telling you — a front-and-back outline, a color key, and a daily log.',
+    description:
+      'A gentle, printable guide to body charting — mark what you feel and where you feel it on a simple front-and-back outline, using colors, words, or numbers, and watch your patterns emerge over time. Includes the five-step body scan, a starter color key, a 7-day starter plan, and ready-to-print daily log pages.',
+    whatsInside: [
+      '25-page guide — the five-step body scan, the starter color key, and the 7-day starter plan',
+      'Front-and-back body outline as a printable template',
+      'One-page Daily Body Chart Log with four outlines',
+      'Ready-to-print daily log pages and checklist',
+    ],
+    sampleNote: 'Try the free blank body chart page first — the same outline from the guide, free from Sky Lineages.',
+    gradient: 'from-indigo-950 via-violet-900 to-amber-900',
+    image: '/shop/images/body-chart-guide-cover-1600.jpg',
+    kind: 'single',
+  },
+  {
     id: 'moon-sign-body-guides',
     slug: 'moon-sign-body-guides',
     name: 'Moon Sign Body Guides',

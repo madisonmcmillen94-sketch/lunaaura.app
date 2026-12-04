@@ -10,6 +10,7 @@ export const SHOP_CATALOG: Record<string, { name: string; unitAmount: number }> 
   'nervous-system-reset-cards': { name: 'Nervous System Reset Cards', unitAmount: 1200 },
   'ritual-planner': { name: 'Ritual Planner', unitAmount: 800 },
   'new-moon-starter-kit': { name: 'New Moon Starter Kit', unitAmount: 1900 },
+  'body-chart-guide': { name: 'The Body Chart Guide', unitAmount: 900 },
   'moon-sign-body-guides-all': { name: 'Moon Sign Body Guides — all 12', unitAmount: 2900 },
   'moon-sign-body-guide-aries': { name: 'Aries Moon Sign Body Guide', unitAmount: 600 },
   'moon-sign-body-guide-taurus': { name: 'Taurus Moon Sign Body Guide', unitAmount: 600 },
@@ -55,4 +56,5 @@ export const GUMROAD_PERMALINK_TO_PRODUCT: Record<string, string> = {
   'lmist': 'moon-sign-body-guide-aquarius',
   'wiefen': 'moon-sign-body-guide-pisces',
   'duvcek': 'moon-sign-body-guides-all',
+  'body-chart-guide': 'body-chart-guide',
 }
