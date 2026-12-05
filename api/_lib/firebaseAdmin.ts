@@ -4,10 +4,9 @@ import { getAuth, type Auth } from 'firebase-admin/auth'
 import { getMessaging, type Messaging } from 'firebase-admin/messaging'
 import { getStorage, type Storage } from 'firebase-admin/storage'
 
-// Lazy init, matching the hard-won lesson from the Ori Codes build: eager
-// initialization of the Admin SDK at module load / build time can crash
-// (`DECODER routines::unsupported`), so we only construct the app the first
-// time a request actually needs it.
+// Lazy init: eager initialization of the Admin SDK at module load / build
+// time can crash (`DECODER routines::unsupported`), so we only construct the
+// app the first time a request actually needs it.
 let app: App | null = null
 let db: Firestore | null = null
 let auth: Auth | null = null

@@ -250,17 +250,6 @@ export default function Layout() {
             advice. If you are in crisis, contact a licensed professional or local
             emergency services.
           </p>
-          <p>
-            Want a deeper daily practice?{' '}
-            <a
-              href="https://ori-codes-app.vercel.app/"
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-[#caa6ff]/50 hover:decoration-[#caa6ff]"
-            >
-              Try Ori Codes →
-            </a>
-          </p>
         </div>
       </footer>
     </div>

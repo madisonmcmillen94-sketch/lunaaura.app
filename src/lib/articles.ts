@@ -45,7 +45,6 @@ export const articles: Article[] = [
     body: [
       'The Forecast page is meant to be read once a day, in under a minute. If checking it starts to feel compulsive, that’s worth noticing — the goal is a lighter relationship with your own rhythms, not a new source of anxiety.',
       'The Journal is where the real insight lives. After a few weeks of quick check-ins, look back and see what actually correlates for you: maybe your Full Moons are unremarkable but your Last Quarters are consistently rough. That’s more useful than any general claim, because it’s your pattern, not a borrowed one.',
-      'If you want to go deeper — structured somatic practices, nervous-system regulation tools, and a guided daily rhythm rooted in Yoruba cosmology — that’s exactly what Ori Codes was built for. LunaAura is the observation deck; Ori Codes is the practice room.',
     ],
   },
 ]
