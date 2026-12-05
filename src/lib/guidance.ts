@@ -34,7 +34,7 @@ export const moonPhaseGuidance: Record<MoonPhaseName, { theme: string; nervousSy
   'Full Moon': {
     theme: 'Peak activation, peak feeling',
     nervousSystem:
-      'This is the phase most people notice in their body — lighter sleep, bigger emotions, more sensory sensitivity are common self-reports here. None of that means something is wrong.',
+      'Some people report noticing this phase in their body — lighter sleep, bigger emotions, more sensory sensitivity are common self-reports here — but the research is limited. None of that means something is wrong.',
     practice: 'Lower stimulation in the evening. Move the body to discharge activation. Journal instead of reacting.',
   },
   'Waning Gibbous': {
@@ -61,25 +61,25 @@ export function retrogradeGuidance(planets: string[]): string | null {
   if (planets.length === 0) return null
   const list = planets.join(', ')
   if (planets.includes('Mercury')) {
-    return `${list} retrograde — communication, travel, and tech may feel glitchier than usual. If you’re misread or misreading others, slow down before reacting; re-checking is part of the rhythm right now, not a sign you’re failing.`
+    return `${list} retrograde — communication, travel, and tech are traditionally read as glitchier than usual. If you’re misread or misreading others, slow down before reacting; re-checking is part of the rhythm right now, not a sign you’re failing.`
   }
   return `${list} retrograde — this is traditionally a season for revisiting rather than launching. If you feel pulled to redo or reconsider something, that pull is worth listening to.`
 }
 
 export function quakeGuidance(q: QuakeSummary): string | null {
   if (q.maxMagnitude === null) return null
-  if (q.maxMagnitude >= 6) {
-    return `The Earth has had a significant seismic event in the last couple of days (M${q.maxMagnitude.toFixed(1)}, ${q.strongestPlace ?? 'location unclear'}). Some people report feeling generally unsettled or extra alert during periods of high global seismic activity, even far from the epicenter — that’s a real, if unproven, experience worth naming rather than dismissing.`
+  if (q.maxMagnitude >= 6.5) {
+    return `The Earth has had a significant seismic event in the last 24 hours (M${q.maxMagnitude.toFixed(1)}, ${q.strongestPlace ?? 'location unclear'}). Some people report feeling generally unsettled or extra alert during periods of high global seismic activity, even far from the epicenter — that’s a real, if unproven, experience worth naming rather than dismissing.`
   }
   if (q.count24h > 40) {
-    return `It’s been an active couple of days for the Earth’s crust globally (${q.count24h} recorded quakes of M2.5+). If your baseline restlessness feels higher than usual, this is one plausible thread among many.`
+    return `It’s been an active 24 hours for the Earth’s crust globally (${q.count24h} recorded quakes of M2.5+). If your baseline restlessness feels higher than usual, this is one plausible thread among many.`
   }
   return null
 }
 
 export function geomagneticGuidance(g: GeomagneticSummary): string | null {
   if (g.status === 'storm') {
-    return `Geomagnetic activity is elevated (Kp ${g.kIndex}). Some people notice disrupted sleep, headaches, or a foggy, ungrounded feeling during geomagnetic storms. If that’s you today, it’s a known, if not fully understood, pattern — not something to push through.`
+    return `Geomagnetic activity is elevated (Kp ${g.kIndex}). Some people report disrupted sleep, headaches, or a foggy, ungrounded feeling during geomagnetic storms, but the research is limited. If that’s you today, treat it as something to notice — not something to push through.`
   }
   if (g.status === 'active') {
     return `Geomagnetic activity is a bit elevated today (Kp ${g.kIndex}). Mild edge or distractibility wouldn’t be unusual.`

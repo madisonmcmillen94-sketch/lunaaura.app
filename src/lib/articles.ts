@@ -9,11 +9,11 @@ export const articles: Article[] = [
   {
     slug: 'moon-phases-and-the-body',
     title: 'What the Moon Actually Does (and What We Add to It)',
-    dek: 'The real astronomy behind lunar phases, and how diaspora traditions have long read the sky as part of the body.',
+    dek: 'The real astronomy behind lunar phases, and how Babylonian omen records and diaries and Egyptian decans have long read the sky as part of the body.',
     body: [
       'The Moon’s phase is simple physics: it’s the changing angle between the Sun, Earth, and Moon as the Moon orbits us roughly every 29.5 days. That part is settled science, not belief — anyone, anywhere, sees the same phase on the same night.',
       'What’s not settled science is whether the Moon measurably affects human mood, sleep, or the nervous system. Some small studies suggest a modest link to sleep timing around the Full Moon; many others find nothing. Be wary of anyone — including this app — who tells you the research is more conclusive than it is.',
-      'What is real, and worth taking seriously on its own terms, is that for a very long time and across many diaspora traditions, the lunar cycle has been used as a structure for rest, ritual, and self-reflection — a shared rhythm to plan around, independent of whether a controlled study can detect it in blood work. LunaAura treats the Moon’s phase the way many lineages have: as a scaffold for noticing yourself, not as a medical variable.',
+      'What is real, and worth taking seriously on its own terms, is that for a very long time — in Babylonian omen records and diaries, and in Egyptian decans — the lunar cycle has been used as a structure for rest, ritual, and self-reflection — a shared rhythm to plan around, independent of whether a controlled study can detect it in blood work. LunaAura treats the Moon’s phase the way many lineages have: as a scaffold for noticing yourself, not as a medical variable.',
       'The practical version: use the New Moon to rest and set intention, the Full Moon to notice what’s activated, and the weeks between to act and release. Then check that structure against your own journal — your own data is more useful to you than any general claim about “the Moon.”',
     ],
   },

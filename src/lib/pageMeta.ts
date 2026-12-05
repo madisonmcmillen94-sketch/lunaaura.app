@@ -6,7 +6,7 @@
 
 const DEFAULT_TITLE = 'LunaAura — Lunar, Planetary & Earth Rhythms for Your Nervous System'
 const DEFAULT_DESCRIPTION =
-  'LunaAura tracks moon phases, planetary transits, and earth activity, translating them into daily guidance for your nervous system, self-knowledge, and diaspora spiritual practice.'
+  'LunaAura tracks moon phases, planetary transits, and earth activity, translating them into daily guidance for your nervous system and self-knowledge — in the lineage of Babylonian omen records and diaries, and Egyptian decans.'
 
 export function setPageMeta({ title, description }: { title: string; description: string }) {
   document.title = title

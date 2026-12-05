@@ -1,4 +1,6 @@
 import * as Astronomy from 'astronomy-engine'
+import { eclipticLongitudeOf } from './natal'
+import { signFromLongitude } from './zodiac'
 
 export type MoonPhaseName =
   | 'New Moon'
@@ -54,13 +56,9 @@ export function getMoonInfo(date: Date = new Date()): MoonInfo {
 }
 
 export function getMoonSign(date: Date = new Date()): string {
-  // Ecliptic longitude of the Moon -> zodiac sign (tropical, geocentric).
-  const eq = Astronomy.Equator(Astronomy.Body.Moon, date, new Astronomy.Observer(0, 0, 0), true, true)
-  const ecl = Astronomy.Ecliptic(eq.vec)
-  const signs = [
-    'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-    'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces',
-  ]
-  const lon = ((ecl.elon % 360) + 360) % 360
-  return signs[Math.floor(lon / 30)]
+  // Same geocentric ecliptic longitude the natal chart uses (eclipticLongitudeOf
+  // in natal.ts), so the forecast Moon sign can never disagree with the chart.
+  // (The old version used a topocentric Equator call at latitude 0, longitude 0,
+  // which could be off by ~0.4-1 degree near a sign change.)
+  return signFromLongitude(eclipticLongitudeOf(Astronomy.Body.Moon, date))
 }

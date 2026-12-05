@@ -93,7 +93,7 @@ export const BODY_MAP: Record<ZodiacSign, BodyMapEntry> = {
 export const BODY_MAP_TITLE = 'Your chart, in your body'
 
 export const BODY_MAP_INTRO =
-  'The oldest charts were body records. In the medical-astrology tradition, every sign was mapped to a part of the body — Aries to the head, Pisces to the feet — and the chart was read alongside the person, never instead of them. LunaAura keeps that order: it starts with knowing your body, and knowing yourself. Read yours the old way — as tradition, a lens for noticing. Never a diagnosis.'
+  'In the Hellenistic medical-astrology tradition, each sign was mapped to a part of the body — Aries to the head, Pisces to the feet — and the chart was read alongside the person, never instead of them. LunaAura keeps that order: it starts with knowing your body, and knowing yourself. Read yours the old way — as tradition, a lens for noticing. Never a diagnosis.'
 
 export const BODY_MAP_RISING_PREFIX =
   'Your Rising sign anchors the map — in the tradition, the Rising sign is the body itself, the part of the chart that is you, physically, arriving.'

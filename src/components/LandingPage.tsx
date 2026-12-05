@@ -91,8 +91,8 @@ const LandingPage = () => {
     <div className="landing-container">
       {/* Hero Section */}
       <section className="hero">
-        <h1>Regulate your nervous system in sync with the <span>cosmos.</span></h1>
-        <p>Luna Aura blends somatic healing, real-time planetary transits, and a body-first journal to help you process emotions and stay grounded.</p>
+        <h1>Notice what your body is telling you, <span>season by season.</span></h1>
+        <p>Luna Aura blends real-time planetary transits and a body-first journal to help you notice what your body is telling you, season by season, and stay grounded.</p>
         <button className="btn-primary" onClick={() => navigate('/signup')}>Get Started</button>
       </section>
 
