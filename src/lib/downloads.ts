@@ -34,6 +34,18 @@ export const DOWNLOAD_FILES: Record<string, string | null> = {
   'nervous-system-reset-cards': '/shop/nervous-system-reset-cards.pdf',
   'new-moon-starter-kit': '/shop/new-moon-starter-kit.pdf',
   'body-chart-guide': '/shop/body-chart-guide.pdf',
+  // Sky Guides: no PDFs in the repo yet — Library re-downloads stay empty
+  // until the files are added. Sales still land in the Library via the
+  // Gumroad webhook; the buyer gets the file from Gumroad right after payment.
+  'complete-cosmic-library': null,
+  'cosmic-planner': null,
+  'birth-chart-foundations': null,
+  'eclipse-wisdom': null,
+  'zodiac-year': null,
+  'sky-guides-duo': null,
+  'retrograde-reset': null,
+  'lunar-living': null,
+  'the-deepening': null,
   [GUIDE_BUNDLE_ID]: '/shop/moon-sign-body-guides-all-12.pdf',
   // One entry per Moon sign guide.
   ...Object.fromEntries(
