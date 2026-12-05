@@ -39,6 +39,7 @@ export const GUMROAD_PRODUCTS: Record<string, string | null> = {
   'ritual-planner': 'https://9039124990590.gumroad.com/l/olwldy?wanted=true',
   'new-moon-starter-kit': 'https://9039124990590.gumroad.com/l/gyeoh?wanted=true',
   'body-chart-guide': 'https://9039124990590.gumroad.com/l/body-chart-guide?wanted=true',
+  'body-first-journal-capricorn-season': 'https://9039124990590.gumroad.com/l/yaocru?wanted=true',
   'complete-cosmic-library': 'https://9039124990590.gumroad.com/l/complete-cosmic-library?wanted=true',
   'cosmic-planner': 'https://9039124990590.gumroad.com/l/cosmic-planner?wanted=true',
   'birth-chart-foundations': 'https://9039124990590.gumroad.com/l/birth-chart-foundations?wanted=true',

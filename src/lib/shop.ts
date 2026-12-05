@@ -150,6 +150,26 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     kind: 'single',
   },
   {
+    id: 'body-first-journal-capricorn-season',
+    slug: 'body-first-journal-capricorn-season',
+    name: 'Body-First Journal: Capricorn Season (with Winter Solstice Ritual)',
+    price: 9,
+    priceLabel: '$9',
+    tagline: 'A 4-week printable journal for Capricorn season that begins with the body, not the mind.',
+    description:
+      'A 4-week printable journal for Capricorn season that begins with the body, not the mind — with a daily check-in, weekly prompts, and a quiet winter solstice ritual for the longest night of the year. Print the 28 daily pages, mark where you hold tension, and build one steady foundation at a time.',
+    whatsInside: [
+      '42-page printable journal — Before You Begin, four weekly sections, and Season Review',
+      'Winter Solstice Ritual on its own illustrated spread',
+      '28 Daily Check-In pages, one per day, each with a body outline for marking sensations',
+      'Weeks 1–4, each starting on its own page with prompts and writing space',
+    ],
+    sampleNote: 'No free sample for this one yet — the full 42-page journal is yours to print once you buy.',
+    gradient: 'from-indigo-950 via-violet-900 to-amber-900',
+    image: '/shop/images/body-first-journal-capricorn-cover-1600.jpg',
+    kind: 'single',
+  },
+  {
     id: 'complete-cosmic-library',
     slug: 'complete-cosmic-library',
     name: 'The Complete Cosmic Library — All Six Sky Guides',

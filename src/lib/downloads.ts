@@ -34,6 +34,7 @@ export const DOWNLOAD_FILES: Record<string, string | null> = {
   'nervous-system-reset-cards': '/shop/nervous-system-reset-cards.pdf',
   'new-moon-starter-kit': '/shop/new-moon-starter-kit.pdf',
   'body-chart-guide': '/shop/body-chart-guide.pdf',
+  'body-first-journal-capricorn-season': '/shop/body-first-journal-capricorn-season.pdf',
   // Sky Guides: no PDFs in the repo yet — Library re-downloads stay empty
   // until the files are added. Sales still land in the Library via the
   // Gumroad webhook; the buyer gets the file from Gumroad right after payment.
