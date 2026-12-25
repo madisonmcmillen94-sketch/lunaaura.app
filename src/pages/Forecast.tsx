@@ -6,6 +6,7 @@ import { buildForecastCopy } from '../lib/guidance'
 import UpgradeGate from '../components/UpgradeGate'
 import PersonalTransits from '../components/PersonalTransits'
 import DailyCheckIn from '../components/DailyCheckIn'
+import { apiUrl } from '../lib/apiBase'
 
 const moonEmoji: Record<string, string> = {
   'New Moon': '🌑',
@@ -44,7 +45,7 @@ export default function Forecast() {
 
       // Ask the server for today's (cached, once-a-day) AI reading. If it
       // fails for any reason, we silently keep the rule-based copy below.
-      fetch('/api/forecast', {
+      fetch(apiUrl('/api/forecast'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -3,7 +3,9 @@
 A lunar / planetary / earth-activity guide for noticing what your body is
 telling you, season by season — with a Firestore-backed journal, a natal
 chart, a body map, a digital Ritual Shop, and a once-a-day AI-generated
-reading. Live at **https://lunaaura.online**.
+reading. Live at **https://lunaaura.web.app** (Firebase Hosting; the
+/api/* functions still run on Vercel — see src/lib/apiBase.ts). The old
+lunaaura.online domain expired Dec 20, 2026.
 
 ## What it is now
 

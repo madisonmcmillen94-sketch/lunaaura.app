@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { auth } from '../lib/firebase'
 import { PRICING, FEATURES, TIER_LABEL, type BillingCadence, type Tier } from '../lib/tiers'
+import { apiUrl } from '../lib/apiBase'
 
 const TIERS: Tier[] = ['free', 'plus', 'all_access']
 
@@ -71,7 +72,7 @@ export default function Pricing() {
     try {
       const idToken = await auth.currentUser?.getIdToken()
       if (!idToken) throw new Error('not signed in')
-      const res = await fetch('/api/billing-session?type=checkout', {
+      const res = await fetch(apiUrl('/api/billing-session?type=checkout'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken, tier: target, cadence }),
@@ -120,7 +121,7 @@ export default function Pricing() {
     setPortalLoading(true)
     try {
       const idToken = await auth.currentUser?.getIdToken()
-      const res = await fetch('/api/billing-session?type=portal', {
+      const res = await fetch(apiUrl('/api/billing-session?type=portal'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),

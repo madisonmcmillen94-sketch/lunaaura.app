@@ -15,6 +15,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
 import { requireAdmin, AdminAuthError } from './_lib/adminAuth.js'
 import { computeNatalChart, type BirthInput } from './_lib/natalCalc.js'
+import { handleCors } from './_lib/cors.js'
 
 // GET /api/admin?action=lookup&email=someone@example.com
 // Looks a visitor up by email and returns their profile, saved chart summary,
@@ -276,6 +277,7 @@ async function handleStats(req: VercelRequest, res: VercelResponse) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (handleCors(req, res)) return
   const action = req.query.action
   if (action === 'lookup') return handleLookup(req, res)
   if (action === 'reset-chart') return handleResetChart(req, res)

@@ -21,6 +21,7 @@ import { db } from './firebase'
 import { loadNatalChart } from './natalStorage'
 import type { NatalChart } from './natal'
 import { guideVariantId, type ZodiacSign } from './shop'
+import { apiUrl } from './apiBase'
 
 export type LibrarySource = 'gumroad' | 'stripe' | 'perk' | 'claim'
 
@@ -119,7 +120,7 @@ export function perkLibraryItemFor(sign: ZodiacSign): LibraryItem {
  * Throws on network/server errors — callers show the message honestly.
  */
 export async function claimPurchases(idToken: string): Promise<string[]> {
-  const res = await fetch('/api/shop?action=claim', {
+  const res = await fetch(apiUrl('/api/shop?action=claim'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken }),

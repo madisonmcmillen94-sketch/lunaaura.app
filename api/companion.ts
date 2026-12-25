@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 import OpenAI from 'openai'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
 import { buildSystemPrompt, sanitizeTransits, type NatalChartLike } from './_lib/companionPrompt.js'
+import { handleCors } from './_lib/cors.js'
 
 // OpenAI round trips run longer than the 10s default.
 export const config = { maxDuration: 30 }
@@ -55,6 +56,7 @@ function todayKey(): string {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (handleCors(req, res)) return
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' })
     return

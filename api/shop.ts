@@ -11,6 +11,7 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb, getAdminStorage, getStorageBucketName } from './_lib/firebaseAdmin.js'
+import { handleCors } from './_lib/cors.js'
 
 // Claim — moves Gumroad sales that were bought with a different email (or
 // before the buyer had an account) into the signed-in account's Library.
@@ -208,6 +209,7 @@ async function handleDownload(req: VercelRequest, res: VercelResponse) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (handleCors(req, res)) return
   const action = req.query.action
   if (action === 'claim') return handleClaim(req, res)
   if (action === 'download') return handleDownload(req, res)

@@ -5,6 +5,7 @@ import { saveBirthInput } from '../lib/natalStorage'
 import type { BirthInput } from '../lib/natal'
 import PlaceSearch from '../components/PlaceSearch'
 import { utcOffsetMinutesFor, describeOffset } from '../lib/timezone'
+import { apiUrl } from '../lib/apiBase'
 
 const UTC_OFFSETS = Array.from({ length: 27 }, (_, i) => i - 12).map((h) => ({
   value: h * 60,
@@ -62,7 +63,7 @@ export default function Signup() {
     }
     setSubmitting(true)
     try {
-      const user = await signUpWithEmail(email, password); /* Fire-and-forget: send the welcome email with the free guide. Failures are ignored so signup never breaks on email. */ void user.getIdToken().then((idToken) => fetch('/api/workbooks?action=send-welcome-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) })).catch(() => {})
+      const user = await signUpWithEmail(email, password); /* Fire-and-forget: send the welcome email with the free guide. Failures are ignored so signup never breaks on email. */ void user.getIdToken().then((idToken) => fetch(apiUrl('/api/workbooks?action=send-welcome-email'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) })).catch(() => {})
       setStep(2)
     } catch (e) {
       const code = (e as { code?: string }).code

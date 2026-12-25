@@ -1,4 +1,5 @@
 import { auth } from './firebase'
+import { apiUrl } from './apiBase'
 
 // Thin client for the /api/admin endpoint (one function, routed by the
 // `action` query param — see api/admin.ts). Every call attaches the
@@ -11,7 +12,7 @@ async function authedFetch(path: string, init?: RequestInit) {
   if (!user) throw new Error('Not signed in')
   const idToken = await user.getIdToken()
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.headers ?? {}),

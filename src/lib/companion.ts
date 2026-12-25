@@ -1,6 +1,7 @@
 import { ensureAnonymousUser } from './firebase'
 import { loadNatalChart } from './natalStorage'
 import { findTransits } from './transits'
+import { apiUrl } from './apiBase'
 
 export interface CompanionTurn {
   role: 'user' | 'assistant'
@@ -41,7 +42,7 @@ export async function askCompanion(question: string, history: CompanionTurn[]): 
   const user = await ensureAnonymousUser()
   const idToken = await user.getIdToken()
 
-  const res = await fetch('/api/companion', {
+  const res = await fetch(apiUrl('/api/companion'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
     body: JSON.stringify({ question, history, transits: await todaysTransits() }),

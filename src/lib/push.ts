@@ -1,4 +1,5 @@
 import { ensureAnonymousUser } from './firebase'
+import { apiUrl } from './apiBase'
 
 /**
  * Web push opt-in for the daily check-in reminders.
@@ -105,7 +106,7 @@ export async function enableReminders(settings: ReminderSettings): Promise<void>
 }
 
 async function saveSettings(settings: ReminderSettings, token: string | null): Promise<void> {
-  const res = await fetch('/api/push', {
+  const res = await fetch(apiUrl('/api/push'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
     body: JSON.stringify({
@@ -133,7 +134,7 @@ export async function updateReminders(settings: ReminderSettings): Promise<void>
 
 export async function loadReminders(): Promise<ReminderSettings> {
   try {
-    const res = await fetch('/api/push', { headers: await authHeader() })
+    const res = await fetch(apiUrl('/api/push'), { headers: await authHeader() })
     if (!res.ok) return NO_REMINDERS
     const data = (await res.json()) as Partial<ReminderSettings> & { hasToken?: boolean }
     if (!data.hasToken) return NO_REMINDERS
@@ -145,7 +146,7 @@ export async function loadReminders(): Promise<ReminderSettings> {
 }
 
 export async function sendTestReminder(): Promise<void> {
-  const res = await fetch('/api/push', {
+  const res = await fetch(apiUrl('/api/push'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
     body: JSON.stringify({ test: true }),

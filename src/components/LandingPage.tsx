@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { auth } from '../lib/firebase';
 import { PRICING, type BillingCadence, type Tier } from '../lib/tiers';
+import { apiUrl } from '../lib/apiBase';
 import '../../LandingPage.css';
 
 // sessionStorage key used to carry {tier, cadence, value} across the Stripe
@@ -46,7 +47,7 @@ const LandingPage = () => {
     try {
       const idToken = await auth.currentUser?.getIdToken();
       if (!idToken) throw new Error('not signed in');
-      const res = await fetch('/api/billing-session?type=checkout', {
+      const res = await fetch(apiUrl('/api/billing-session?type=checkout'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken, tier: target, cadence }),

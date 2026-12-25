@@ -12,6 +12,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
 import { getStripe, priceIdFor, type PaidTier, type Cadence } from './_lib/stripe.js'
+import { handleCors } from './_lib/cors.js'
 
 interface CheckoutBody {
   idToken: string
@@ -167,6 +168,7 @@ async function handlePortal(req: VercelRequest, res: VercelResponse) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (handleCors(req, res)) return
   const type = req.query.type
   if (type === 'checkout') return handleCheckout(req, res)
   if (type === 'portal') return handlePortal(req, res)

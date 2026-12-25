@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
 import { sendToSubscribers } from './_lib/reminders.js'
+import { handleCors } from './_lib/cors.js'
 
 /**
  * Reminder subscriptions live in their own collection, written only through
@@ -38,6 +39,7 @@ async function uidFromRequest(req: VercelRequest): Promise<string | null> {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (handleCors(req, res)) return
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' })
     return

@@ -20,6 +20,7 @@
 // Storage upload is verified.
 
 import { GUIDE_BUNDLE_ID, guideVariantId, MOON_SIGNS } from './shop'
+import { apiUrl } from './apiBase'
 
 /**
  * Download URL per shop product id, or null while the file is not ready.
@@ -167,7 +168,7 @@ export async function requestSecureDownload(
   file: DownloadFile,
 ): Promise<SecureDownloadResult> {
   try {
-    const res = await fetch('/api/shop?action=download', {
+    const res = await fetch(apiUrl('/api/shop?action=download'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ idToken, productId, file: file.storagePath }),

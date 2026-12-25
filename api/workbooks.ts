@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getAdminAuth, getAdminDb } from './_lib/firebaseAdmin.js'
+import { handleCors } from './_lib/cors.js'
 
 // Both workbook actions in one function, so the project stays within the
 // Vercel Hobby plan's 12-serverless-function limit per deployment.
@@ -25,7 +26,7 @@ const WELCOME_HTML = `<!doctype html>
       <p style="color:#e9e4f5;font-size:16px;line-height:1.7;margin:0 0 16px;">I built LunaAura for the moments when life feels loud and your body feels far away. This guide is an invitation to notice — to pause, take a few slow breaths, and listen to what your body is already telling you. There's nothing to fix and nowhere to rush to. Just a little more room to come back to yourself.</p>
       <p style="color:#e9e4f5;font-size:16px;line-height:1.7;margin:0 0 24px;">Your 7-Day Nervous System Reset Guide is ready for you:</p>
       <div style="text-align:center;margin:0 0 28px;">
-        <a href="https://lunaaura.online/7-day-nervous-system-reset-guide.pdf" style="display:inline-block;background-color:#d9b36a;color:#1a0f2e;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:999px;">Download your guide</a>
+        <a href="https://lunaaura.web.app/7-day-nervous-system-reset-guide.pdf" style="display:inline-block;background-color:#d9b36a;color:#1a0f2e;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:999px;">Download your guide</a>
       </div>
       <p style="color:#e9e4f5;font-size:16px;line-height:1.7;margin:0 0 16px;">A gentle place to begin: check your Forecast, take a slow Breathe, and note what you notice in your Nervous System Journal. One small moment at a time.</p>
       <p style="color:#caa6ff;font-size:16px;line-height:1.7;margin:0 0 4px;">Come Back To Your Body,</p>
@@ -190,6 +191,7 @@ async function handleSendWelcomeEmail(req: VercelRequest, res: VercelResponse) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (handleCors(req, res)) return
   const action = Array.isArray(req.query.action) ? req.query.action[0] : req.query.action
   if (action === 'download-deepening') {
     await handleDownloadDeepening(req, res)

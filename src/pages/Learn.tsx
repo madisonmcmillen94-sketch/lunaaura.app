@@ -4,6 +4,7 @@ import { articles } from '../lib/articles'
 import { setPageMeta } from '../lib/pageMeta'
 import { useAuth } from '../context/AuthContext'
 import UpgradeGate from '../components/UpgradeGate'
+import { apiUrl } from '../lib/apiBase'
 
 export default function Learn() {
   const { user, isAccount } = useAuth()
@@ -26,7 +27,7 @@ export default function Learn() {
     setDownloadError(null)
     try {
       const idToken = await user.getIdToken()
-      const res = await fetch('/api/workbooks?action=download-deepening', {
+      const res = await fetch(apiUrl('/api/workbooks?action=download-deepening'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
